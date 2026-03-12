@@ -2,7 +2,7 @@
 #### I am a Software Engineering Undergraduate Studying at IIT 
 I am an avid learner of front-end development and its tools.
 
-- 🔭 I’m currently working on a Group Project called AIducator. 
+- 🔭 I’m currently working on a few personal projects focused on front-end development and CI/CD. 
 - 👯 I’m looking to collaborate on Web App Development  
 - 📫 How to reach me: sathindu.geethika@gmail.com 
 
