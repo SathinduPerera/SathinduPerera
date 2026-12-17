@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="48" viewBox="0 0 880 48">
+<title>Section divider</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .think { animation: think 4.5s ease-in-out infinite; }
+  @keyframes think { 50% { opacity: .8; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+</style>
+<path d="M24 24H414" stroke="#FF8C1A" stroke-width="1.5"/>
+<path d="M54 29H384" stroke="#9B6BFF" stroke-opacity=".45" stroke-dasharray="2 4"/>
+<path d="M466 24H856" stroke="#FF8C1A" stroke-width="1.5"/>
+<path d="M496 29H826" stroke="#9B6BFF" stroke-opacity=".45" stroke-dasharray="2 4"/>
+<path d="M36 24V16" stroke="#FF8C1A" stroke-opacity="1.00"/>
+<path d="M844 24V16" stroke="#FF8C1A" stroke-opacity="1.00"/>
+<path d="M48 24V20" stroke="#FF8C1A" stroke-opacity="0.98"/>
+<path d="M832 24V20" stroke="#FF8C1A" stroke-opacity="0.98"/>
+<path d="M60 24V20" stroke="#FF8C1A" stroke-opacity="0.95"/>
+<path d="M820 24V20" stroke="#FF8C1A" stroke-opacity="0.95"/>
+<path d="M72 24V20" stroke="#FF8C1A" stroke-opacity="0.93"/>
+<path d="M808 24V20" stroke="#FF8C1A" stroke-opacity="0.93"/>
+<path d="M84 24V20" stroke="#FF8C1A" stroke-opacity="0.90"/>
+<path d="M796 24V20" stroke="#FF8C1A" stroke-opacity="0.90"/>
+<path d="M96 24V16" stroke="#FF8C1A" stroke-opacity="0.88"/>
+<path d="M784 24V16" stroke="#FF8C1A" stroke-opacity="0.88"/>
+<path d="M108 24V20" stroke="#FF8C1A" stroke-opacity="0.85"/>
+<path d="M772 24V20" stroke="#FF8C1A" stroke-opacity="0.85"/>
+<path d="M120 24V20" stroke="#FF8C1A" stroke-opacity="0.83"/>
+<path d="M760 24V20" stroke="#FF8C1A" stroke-opacity="0.83"/>
+<path d="M132 24V20" stroke="#FF8C1A" stroke-opacity="0.81"/>
+<path d="M748 24V20" stroke="#FF8C1A" stroke-opacity="0.81"/>
+<path d="M144 24V20" stroke="#FF8C1A" stroke-opacity="0.78"/>
+<path d="M736 24V20" stroke="#FF8C1A" stroke-opacity="0.78"/>
+<path d="M156 24V16" stroke="#FF8C1A" stroke-opacity="0.76"/>
+<path d="M724 24V16" stroke="#FF8C1A" stroke-opacity="0.76"/>
+<path d="M168 24V20" stroke="#FF8C1A" stroke-opacity="0.73"/>
+<path d="M712 24V20" stroke="#FF8C1A" stroke-opacity="0.73"/>
+<path d="M180 24V20" stroke="#FF8C1A" stroke-opacity="0.71"/>
+<path d="M700 24V20" stroke="#FF8C1A" stroke-opacity="0.71"/>
+<path d="M192 24V20" stroke="#FF8C1A" stroke-opacity="0.69"/>
+<path d="M688 24V20" stroke="#FF8C1A" stroke-opacity="0.69"/>
+<path d="M204 24V20" stroke="#FF8C1A" stroke-opacity="0.66"/>
+<path d="M676 24V20" stroke="#FF8C1A" stroke-opacity="0.66"/>
+<path d="M216 24V16" stroke="#FF8C1A" stroke-opacity="0.64"/>
+<path d="M664 24V16" stroke="#FF8C1A" stroke-opacity="0.64"/>
+<path d="M228 24V20" stroke="#FF8C1A" stroke-opacity="0.61"/>
+<path d="M652 24V20" stroke="#FF8C1A" stroke-opacity="0.61"/>
+<path d="M240 24V20" stroke="#FF8C1A" stroke-opacity="0.59"/>
+<path d="M640 24V20" stroke="#FF8C1A" stroke-opacity="0.59"/>
+<path d="M252 24V20" stroke="#FF8C1A" stroke-opacity="0.56"/>
+<path d="M628 24V20" stroke="#FF8C1A" stroke-opacity="0.56"/>
+<path d="M264 24V20" stroke="#FF8C1A" stroke-opacity="0.54"/>
+<path d="M616 24V20" stroke="#FF8C1A" stroke-opacity="0.54"/>
+<path d="M276 24V16" stroke="#FF8C1A" stroke-opacity="0.52"/>
+<path d="M604 24V16" stroke="#FF8C1A" stroke-opacity="0.52"/>
+<path d="M288 24V20" stroke="#FF8C1A" stroke-opacity="0.49"/>
+<path d="M592 24V20" stroke="#FF8C1A" stroke-opacity="0.49"/>
+<path d="M300 24V20" stroke="#FF8C1A" stroke-opacity="0.47"/>
+<path d="M580 24V20" stroke="#FF8C1A" stroke-opacity="0.47"/>
+<path d="M312 24V20" stroke="#FF8C1A" stroke-opacity="0.44"/>
+<path d="M568 24V20" stroke="#FF8C1A" stroke-opacity="0.44"/>
+<path d="M324 24V20" stroke="#FF8C1A" stroke-opacity="0.42"/>
+<path d="M556 24V20" stroke="#FF8C1A" stroke-opacity="0.42"/>
+<path d="M336 24V16" stroke="#FF8C1A" stroke-opacity="0.40"/>
+<path d="M544 24V16" stroke="#FF8C1A" stroke-opacity="0.40"/>
+<path d="M348 24V20" stroke="#FF8C1A" stroke-opacity="0.37"/>
+<path d="M532 24V20" stroke="#FF8C1A" stroke-opacity="0.37"/>
+<path d="M360 24V20" stroke="#FF8C1A" stroke-opacity="0.35"/>
+<path d="M520 24V20" stroke="#FF8C1A" stroke-opacity="0.35"/>
+<path d="M372 24V20" stroke="#FF8C1A" stroke-opacity="0.32"/>
+<path d="M508 24V20" stroke="#FF8C1A" stroke-opacity="0.32"/>
+<path d="M384 24V20" stroke="#FF8C1A" stroke-opacity="0.30"/>
+<path d="M496 24V20" stroke="#FF8C1A" stroke-opacity="0.30"/>
+<path d="M396 24V16" stroke="#FF8C1A" stroke-opacity="0.27"/>
+<path d="M484 24V16" stroke="#FF8C1A" stroke-opacity="0.27"/>
+<path d="M408 24V20" stroke="#FF8C1A" stroke-opacity="0.25"/>
+<path d="M472 24V20" stroke="#FF8C1A" stroke-opacity="0.25"/>
+<rect x="20" y="18" width="4" height="12" fill="#E0262B"/>
+<rect x="856" y="18" width="4" height="12" fill="#E0262B"/>
+<path d="M435.44365081389594 13H444.55634918610406L451.0 19.443650813895957V28.556349186104043L444.55634918610406 35H435.44365081389594L429.0 28.556349186104043V19.443650813895957Z" fill="#0B0613" stroke="#FF8C1A" stroke-width="2"/>
+<path class="pulse" d="M437.9289321881345 19H442.0710678118655L445.0 21.928932188134524V26.071067811865476L442.0710678118655 29H437.9289321881345L435.0 26.071067811865476V21.928932188134524Z" fill="#FF8C1A"/>
+</svg>

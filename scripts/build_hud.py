@@ -34,6 +34,10 @@ SIGNAL_GREEN = "#5CFF8A"
 CHAR_W = 0.6  # widest common monospace advance, in em; wrapping uses it so text never overflows
 
 WIDTH = 880
+# Vertical rhythm. GitHub adds 16px under every <p>; these add to that, inside the SVGs,
+# so the space scales with the image and is identical in every section.
+HEADING_GAP = 18  # transparent space under each title card, before its content
+DIVIDER_PAD = 14  # transparent space above and below the section divider
 
 # file stem: (code, heading, Eva tag on the right)
 HEADINGS = {
@@ -140,7 +144,7 @@ def write(name, parts):
 
 def heading(stem, code, title, tag):
     h = 46
-    parts = [svg_open(WIDTH, h, title.title())]
+    parts = [svg_open(WIDTH, h + HEADING_GAP, title.title())]
     parts.append(f'<path d="{octagon_path(1, 1, WIDTH - 2, h - 2, 9)}" fill="{BG}" stroke="{ORANGE}" stroke-width="1.5"/>')
     parts.append(f'<path d="{octagon_path(12, 10, 40, 26, 5)}" fill="{RED}"/>')
     parts.append(text(32, 28, code, 15, WHITE, "middle", True))
@@ -288,7 +292,34 @@ def button(stem, label, icon, already_white):
 
 
 
+def divider():
+    """Section ruler: tick-marked rails either side of a small AT-field octagon."""
+    rail_h, cy = 20, DIVIDER_PAD + 10
+    cx, gap = WIDTH / 2, 26
+    parts = [svg_open(WIDTH, rail_h + 2 * DIVIDER_PAD, "Section divider")]
+    for x1, x2 in ((24, cx - gap), (cx + gap, WIDTH - 24)):
+        parts.append(f'<path d="M{x1:g} {cy}H{x2:g}" stroke="{ORANGE}" stroke-width="1.5"/>')
+        parts.append(f'<path d="M{x1 + 30:g} {cy + 5}H{x2 - 30:g}" stroke="{PURPLE}" stroke-opacity=".45" '
+                     f'stroke-dasharray="2 4"/>')
+    # ruler ticks, every fifth one long, fading towards the edges
+    step, n = 12, int((cx - gap - 40) // 12)
+    for i in range(n + 1):
+        tall = 8 if i % 5 == 0 else 4
+        fade = 0.25 + 0.75 * i / n
+        for x in (cx - gap - 6 - (n - i) * step, cx + gap + 6 + (n - i) * step):
+            parts.append(f'<path d="M{x:g} {cy}V{cy - tall}" stroke="{ORANGE}" stroke-opacity="{1.25 - fade:.2f}"/>')
+    for x in (20, WIDTH - 24):
+        parts.append(f'<rect x="{x}" y="{cy - 6}" width="4" height="12" fill="{RED}"/>')
+    side = 2 * 11 / (1 + 2 ** 0.5)
+    parts.append(f'<path d="{octagon_path(cx - 11, cy - 11, 22, 22, side / 2 ** 0.5)}" fill="{BG}" '
+                 f'stroke="{ORANGE}" stroke-width="2"/>')
+    parts.append(f'<path class="pulse" d="{octagon_path(cx - 5, cy - 5, 10, 10, side / 2 ** 0.5 * 5 / 11)}" '
+                 f'fill="{ORANGE}"/>')
+    write("hud-divider", parts)
+
+
 def build():
+    divider()
     for stem, spec in HEADINGS.items():
         heading(stem, *spec)
     about_panel()
