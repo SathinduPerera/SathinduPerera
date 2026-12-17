@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220">
+<title>Sathindu Perera</title>
+<style>
+  .ring { fill: none; stroke: #FF8C1A; stroke-width: 2.5; vector-effect: non-scaling-stroke;
+          transform-box: fill-box; transform-origin: center; opacity: 0;
+          animation: ripple 6s cubic-bezier(.2,.6,.4,1) infinite; }
+  @keyframes ripple {
+    0%   { transform: scale(.15); opacity: 0; }
+    12%  { opacity: .9; }
+    100% { transform: scale(5.5); opacity: 0; }
+  }
+  .static { fill: none; stroke: #FF8C1A; stroke-width: 1; }
+  .name { font: 900 78px 'Times New Roman', Times, serif; fill: #F2ECFF; letter-spacing: 1px; }
+  .sub { font: 700 15px Consolas, 'Courier New', monospace; letter-spacing: 6px; fill: #FFB347; }
+  .hud { font: 600 11px Consolas, 'Courier New', monospace; letter-spacing: 3px; fill: #9B6BFF; }
+</style>
+<defs>
+  <radialGradient id="core" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FF8C1A" stop-opacity=".45"/>
+    <stop offset=".45" stop-color="#FF8C1A" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#FF8C1A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" x2="1">
+    <stop offset="0" stop-color="#0B0613"/>
+    <stop offset=".2" stop-color="#0B0613" stop-opacity="0"/>
+    <stop offset=".8" stop-color="#0B0613" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0B0613"/>
+  </linearGradient>
+  <!-- flat-topped regular octagon, circumradius 100, centred on the banner -->
+  <polygon id="oct" points="692.4,148.3 638.3,202.4 561.7,202.4 507.6,148.3 507.6,71.7 561.7,17.6 638.3,17.6 692.4,71.7"/>
+  <clipPath id="panel"><rect width="1200" height="220" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#panel)">
+  <rect width="1200" height="220" fill="#0B0613"/>
+  <ellipse cx="600" cy="110" rx="520" ry="200" fill="url(#core)"/>
+
+  <!-- fixed field lattice -->
+  <g transform="translate(600 110)">
+    <use href="#oct" class="static" opacity=".35" transform="translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".25" transform="scale(1.7) translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".18" transform="scale(2.6) translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".12" transform="scale(3.8) translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".08" transform="scale(5.2) translate(-600 -110)"/>
+  </g>
+
+  <!-- expanding ripples -->
+  <use href="#oct" class="ring"/>
+  <use href="#oct" class="ring" style="animation-delay:1s"/>
+  <use href="#oct" class="ring" style="animation-delay:2s"/>
+  <use href="#oct" class="ring" style="animation-delay:3s"/>
+  <use href="#oct" class="ring" style="animation-delay:4s"/>
+  <use href="#oct" class="ring" style="animation-delay:5s"/>
+
+  <rect width="1200" height="220" fill="url(#edge)"/>
+
+  <!-- HUD accents -->
+  <rect x="28" y="26" width="150" height="3" fill="#E0262B"/>
+  <text x="28" y="46" class="hud">A.T. FIELD // DEPLOYED</text>
+  <rect x="1022" y="191" width="150" height="3" fill="#E0262B"/>
+  <text x="1172" y="182" text-anchor="end" class="hud">PATTERN: ENGINEER</text>
+
+  <text x="600" y="122" text-anchor="middle" class="name" textLength="640" lengthAdjust="spacingAndGlyphs">SATHINDU PERERA</text>
+  <text x="600" y="156" text-anchor="middle" class="sub">FORWARD DEPLOYMENT ENGINEER</text>
+</g>
+<rect x="1" y="1" width="1198" height="218" rx="13" fill="none" stroke="#6B3FA0" stroke-opacity=".6"/>
+</svg>

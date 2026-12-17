@@ -1,7 +1,7 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:092e20,100:44b78b&height=180&section=header&text=Sathindu%20Perera&fontColor=ffffff&fontSize=48&fontAlignY=35&animation=fadeIn" alt="Sathindu Perera" width="100%">
+<img src="assets/at-field-header.svg" alt="Sathindu Perera" width="100%">
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=44B78B&center=true&vCenter=true&width=520&lines=Co-founder+of+NovaPods;Forward+Deployment+Engineer;Shipping+software+into+the+real+world" alt="Co-founder of NovaPods · Forward Deployment Engineer · Shipping software into the real world">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=9B6BFF&center=true&vCenter=true&width=520&lines=Co-founder+of+NovaPods;Forward+Deployment+Engineer;Shipping+software+into+the+real+world" alt="Co-founder of NovaPods · Forward Deployment Engineer · Shipping software into the real world">
 </p>
 
 ### 👋 About me
@@ -32,56 +32,28 @@ Catches MCP tools that change after you've approved them. When a server rewrites
 
 ### 🛠️ Tech stack
 
-#### Languages
-
-<p>
-  <img src="assets/python.svg" alt="Python" title="Python" height="40">
-  <img src="assets/javascript.svg" alt="JavaScript" title="JavaScript" height="40">
-  <img src="assets/typescript.svg" alt="TypeScript" title="TypeScript" height="40">
-  <img src="assets/java.svg" alt="Java" title="Java" height="40">
+<p align="center">
+  <img src="assets/sephirot.svg" width="720" alt="Tech stack as white icons on the Sephirot, in the layout used in Neon Genesis Evangelion. Sephirot: Python, Claude, TypeScript, React, Django, JavaScript, Node.js, Java, Docker, Azure. Canals: Ollama, Expo, CSS3, HTML5, Postman, Azure AI Foundry.">
+  <br>
+  <sub>Sephirot circles from Athanasius Kircher's engraving in <i>Oedipus Aegyptiacus</i> (1652), public domain</sub>
 </p>
 
-#### Frameworks & runtimes
+<details>
+<summary>Skill list</summary>
 
-<p>
-  <img src="assets/django.svg" alt="Django" title="Django" height="40">
-  <img src="assets/react.svg" alt="React" title="React" height="40">
-  <img src="assets/expo.svg" alt="Expo" title="Expo" height="40">
-  <img src="assets/nodejs.svg" alt="Node.js" title="Node.js" height="40">
-</p>
+- **Languages:** Python · JavaScript · TypeScript · Java
+- **Frameworks & runtimes:** Django · React · Expo · Node.js
+- **Web:** HTML5 · CSS3
+- **Tools:** Docker · Postman
+- **Cloud:** Azure
+- **AI tools:** Claude · Ollama · Azure AI Foundry
 
-#### Web
-
-<p>
-  <img src="assets/html.svg" alt="HTML5" title="HTML5" height="40">
-  <img src="assets/css.svg" alt="CSS3" title="CSS3" height="40">
-</p>
-
-#### Tools
-
-<p>
-  <img src="assets/docker.svg" alt="Docker" title="Docker" height="40">
-  <img src="assets/postman.svg" alt="Postman" title="Postman" height="40">
-</p>
-
-#### Cloud
-
-<p>
-  <img src="assets/azure.svg" alt="Azure" title="Azure" height="40">
-</p>
-
-#### AI tools
-
-<p>
-  <img src="assets/claude.svg" alt="Claude" title="Claude" height="40">
-  <img src="assets/ollama.svg" alt="Ollama" title="Ollama" height="40">
-  <img src="assets/azure-ai-foundry.svg" alt="Azure AI Foundry" title="Azure AI Foundry" height="40">
-</p>
+</details>
 
 ### 🔥 GitHub streak
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com?user=SathinduPerera&hide_border=true&background=00000000&ring=44B78B&fire=44B78B&currStreakLabel=44B78B&currStreakNum=8B949E&sideNums=8B949E&sideLabels=8B949E&dates=8B949E&stroke=8B949E" alt="GitHub streak">
+  <img src="https://streak-stats.demolab.com?user=SathinduPerera&hide_border=true&background=00000000&ring=9B6BFF&fire=FF8C1A&currStreakLabel=44B78B&currStreakNum=8B949E&sideNums=8B949E&sideLabels=8B949E&dates=8B949E&stroke=8B949E" alt="GitHub streak">
 </p>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:44b78b,100:092e20&height=100&section=footer" alt="" width="100%">
+<img src="assets/at-field-footer.svg" alt="" width="100%">
