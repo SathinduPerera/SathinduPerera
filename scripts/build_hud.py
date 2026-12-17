@@ -6,6 +6,8 @@ rest of assets/. To change any wording, edit the data below and re-run:
     python scripts/build_hud.py
 """
 
+import base64
+import struct
 import textwrap
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -48,6 +50,28 @@ HEADINGS = {
     "streak": ("05", "GITHUB STREAK", "SYNC RATE"),
 }
 
+# Typewriter line under the header: (text, colour). Each types out, pauses, erases, then the next.
+TYPING_LINES = [
+    ("Co-founder of NovaPods", PURPLE),
+    ("Forward Deployed Engineer", PURPLE),
+    ("Shipping software into the real world", PURPLE),
+    ("GOD'S IN HIS HEAVEN. ALL'S RIGHT WITH THE WORLD.", RED),
+]
+TYPING_SPEED = 0.06  # seconds per character typed (erasing is twice as fast)
+TYPING_PAUSE = 0.8   # seconds a finished line stays up
+# Font. Each letter is placed at its exact width, read from TYPING_METRICS, so the reveal
+# and cursor step one letter at a time in any font.
+# VT323 (SIL Open Font License, see assets/fonts/OFL.txt) is embedded, because GitHub's
+# image sandbox only has the viewer's installed fonts; TYPING_FAMILY is the fallback.
+# For a font viewers already have (e.g. Times New Roman), set TYPING_EMBED = False, put its
+# name first in TYPING_FAMILY, and point TYPING_METRICS at a local copy for the widths.
+TYPING_FAMILY = MONO
+TYPING_METRICS = ASSETS / "fonts" / "ShipporiMinchoB1-ExtraBold.ttf"
+TYPING_EMBED = True
+TYPING_WEIGHT = 400
+TYPING_SIZE = 26
+TYPING_CONDENSE = 1  # horizontal squeeze, e.g. 0.86 for a condensed title-card look
+
 ABOUT_TITLE = ("MAGI SYSTEM // PERSONNEL FILE", "CLEARANCE: OPEN")
 ABOUT_ROWS = [
     ("NAME", "Sathindu Perera"),
@@ -57,6 +81,11 @@ ABOUT_ROWS = [
     ("STATUS", "Open to collaborating on deployment, infrastructure and product engineering"),
 ]
 STATUS_ROW = "STATUS"  # gets a blinking light
+# Optional emblem watermarked behind the personnel file, from a file you add to assets/
+# (the first of these that exists). Without one, the panel is text only.
+EMBLEM_FILES = ["nerv.svg", "nerv.webp", "nerv.png"]
+EMBLEM_OPACITY = 0.18  # faint enough that the rows on top stay readable
+EMBLEM_DROP_BLACK = False  # True turns a solid black background transparent; leave off for transparent files
 
 MISSION_TITLE = ("OPERATION // MCP RUG-PULL DETECTOR", "FINAL-YEAR THESIS")
 MISSION_SUMMARY = (
@@ -192,8 +221,22 @@ def panel_frame(parts, w, h, title, tag):
 BODY_TOP = 72  # baseline of the first line under the title strip
 
 
+def find_emblem():
+    """The first EMBLEM_FILES entry that exists, as (data URI), or None."""
+    for name in EMBLEM_FILES:
+        path = ASSETS / name
+        if path.exists():
+            raw = path.read_bytes()
+            if path.suffix == ".svg" and b'href="http' in raw:
+                print(f"warning: {name} references external files, which GitHub will not load")
+            mime = {".svg": "image/svg+xml", ".webp": "image/webp"}.get(path.suffix, "image/png")
+            return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
+    return None
+
+
 def about_panel():
     size, line_h, key_x, val_x = 13, 19, 40, 200
+    emblem = find_emblem()
     rows, y = [], BODY_TOP
     for key, value in ABOUT_ROWS:
         lead = 17 if key == STATUS_ROW else 0
@@ -204,6 +247,19 @@ def about_panel():
 
     parts = [svg_open(WIDTH, h, "About me")]
     panel_frame(parts, WIDTH, h, *ABOUT_TITLE)
+    if emblem:
+        # watermark: large and faint behind the rows, filling the body under the title strip
+        size_e = h - 52 - 10
+        ex, ey = (WIDTH - size_e) / 2, 52
+        drop = ""
+        if EMBLEM_DROP_BLACK:
+            # alpha = R + G + B, so black disappears and any coloured ink stays opaque
+            parts.append('<defs><filter id="dropblack" color-interpolation-filters="sRGB">'
+                         '<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  '
+                         '1.5 1.5 1.5 0 0"/></filter></defs>')
+            drop = ' filter="url(#dropblack)"'
+        parts.append(f'<image x="{ex:g}" y="{ey}" width="{size_e}" height="{size_e}" opacity="{EMBLEM_OPACITY}" '
+                     f'preserveAspectRatio="xMidYMid meet"{drop} href="{emblem}"/>')
     for i, (key, lines, top, lead) in enumerate(rows):
         if i:
             parts.append(f'<path d="M{key_x} {top - 20}H{WIDTH - 40}" stroke="{PURPLE}" stroke-opacity=".2"/>')
@@ -347,7 +403,119 @@ def divider():
     write("hud-divider", parts)
 
 
+def glyph_widths(path, chars):
+    """Advance width in em of each character, from the font's cmap (format 4) and hmtx tables."""
+    d = path.read_bytes()
+    u16 = lambda o: struct.unpack(">H", d[o:o + 2])[0]
+    count = u16(4)
+    tables = {d[12 + 16 * i:16 + 16 * i]: struct.unpack(">I", d[20 + 16 * i:24 + 16 * i])[0]
+              for i in range(count)}
+    upem = u16(tables[b"head"] + 18)
+    n_metrics = u16(tables[b"hhea"] + 34)
+    hmtx, cmap = tables[b"hmtx"], tables[b"cmap"]
+
+    sub = None
+    for k in range(u16(cmap + 2)):
+        rec = cmap + 4 + 8 * k
+        if (u16(rec), u16(rec + 2)) in ((3, 1), (0, 3)):
+            off = cmap + struct.unpack(">I", d[rec + 4:rec + 8])[0]
+            if u16(off) == 4:
+                sub = off
+                break
+    if sub is None:
+        raise ValueError(f"{path.name} has no Unicode character map this script can read")
+    seg2 = u16(sub + 6)
+    ends, starts = sub + 14, sub + 16 + seg2
+    deltas, ranges = starts + seg2, starts + 2 * seg2
+
+    def glyph(ch):
+        c = ord(ch)
+        for s in range(0, seg2, 2):
+            if c <= u16(ends + s):
+                if c < u16(starts + s):
+                    return 0
+                ro = u16(ranges + s)
+                if ro == 0:
+                    return (c + u16(deltas + s)) & 0xFFFF
+                g = u16(ranges + s + ro + 2 * (c - u16(starts + s)))
+                return (g + u16(deltas + s)) & 0xFFFF if g else 0
+        return 0
+
+    def advance(g):
+        return u16(hmtx + 4 * min(g, n_metrics - 1))
+
+    return [advance(glyph(ch)) / upem for ch in chars]
+
+
+def typing_banner():
+    """Typewriter line under the header: each line types out, pauses, erases, then the next.
+    Every character gets its own x position from the font's real widths, so the reveal
+    steps exactly one character at a time and the cursor lands right after it."""
+    w, h = 800, 50
+    # shrink the type if the longest line would not fit the banner
+    widest = max(sum(glyph_widths(TYPING_METRICS, line)) for line, _ in TYPING_LINES)
+    size = min(TYPING_SIZE, (w - 40) / (widest * TYPING_CONDENSE))
+    type_dt, erase_dt = TYPING_SPEED, TYPING_SPEED / 2
+    windows, t = [], 0.0
+    for line, _ in TYPING_LINES:
+        n = len(line)
+        windows.append((t, n))
+        t += n * type_dt + TYPING_PAUSE + n * erase_dt + 0.3
+    cycle = t
+
+    def track(t0, edges):
+        """Discrete keyframes for the reveal edge: edges[k] is the x after k typed characters."""
+        n = len(edges) - 1
+        times, values = [0.0], [0.0]
+        for k in range(1, n + 1):
+            times.append(t0 + k * type_dt)
+            values.append(edges[k])
+        hold_end = t0 + n * type_dt + TYPING_PAUSE
+        for k in range(1, n + 1):
+            times.append(hold_end + k * erase_dt)
+            values.append(edges[n - k])
+        key_times = ";".join(f"{x / cycle:.5f}" for x in times) + ";1"
+        vals = ";".join(f"{v:.2f}" for v in values) + ";0"
+        return key_times, vals
+
+    parts = [svg_open(w, h, " · ".join(line for line, _ in TYPING_LINES))]
+    family = TYPING_FAMILY
+    if TYPING_EMBED:
+        font_data = base64.b64encode(TYPING_METRICS.read_bytes()).decode("ascii")
+        kind = "opentype" if TYPING_METRICS.suffix == ".otf" else "truetype"
+        parts.append(f'<style>@font-face {{ font-family: "TypingFont"; src: url(data:font/{TYPING_METRICS.suffix[1:]};'
+                     f'base64,{font_data}) format("{kind}"); }}</style>')
+        family = f"TypingFont, {TYPING_FAMILY}"
+    # the squeeze is applied around the banner's centre line, so all positions below are unsqueezed
+    cx = w / 2
+    parts.append(f'<g transform="translate({cx:g} 0) scale({TYPING_CONDENSE} 1) translate({-cx:g} 0)">')
+    for i, ((line, colour), (t0, n)) in enumerate(zip(TYPING_LINES, windows)):
+        advances = [a * size for a in glyph_widths(TYPING_METRICS, line)]
+        x0 = cx - sum(advances) / 2
+        edges = [0.0]
+        for a in advances:
+            edges.append(edges[-1] + a)
+        xs = " ".join(f"{x0 + e:.2f}" for e in edges[:-1])
+        key_times, widths = track(t0, edges)  # the cursor's offset is the reveal width
+        parts.append(f'<clipPath id="type-{i}"><rect x="{x0:.2f}" y="0" width="0" height="{h}">'
+                     f'<animate attributeName="width" values="{widths}" keyTimes="{key_times}" '
+                     f'calcMode="discrete" dur="{cycle:.2f}s" repeatCount="indefinite"/></rect></clipPath>')
+        parts.append(f'<text clip-path="url(#type-{i})" x="{xs}" y="{h / 2:g}" dominant-baseline="central" '
+                     f'font-size="{size:.2f}" font-weight="{TYPING_WEIGHT}" fill="{colour}"{font(family)}>'
+                     f'{escape(line)}</text>')
+        # cursor rides the right edge of the reveal, visible only while this line is on screen
+        on = f"0;{t0 / cycle:.5f};{(t0 + n * type_dt + TYPING_PAUSE + n * erase_dt) / cycle:.5f};1"
+        parts.append(f'<rect x="{x0:.2f}" y="{h / 2 - size * .6:.2f}" width="3" height="{size * 1.2:.2f}" fill="{colour}" opacity="0">'
+                     f'<animateTransform attributeName="transform" type="translate" calcMode="discrete" '
+                     f'values="{widths}" keyTimes="{key_times}" dur="{cycle:.2f}s" repeatCount="indefinite"/>'
+                     f'<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="{on}" '
+                     f'dur="{cycle:.2f}s" repeatCount="indefinite"/></rect>')
+    parts.append("</g>")
+    write("typing", parts)
+
+
 def build():
+    typing_banner()
     divider()
     for stem, spec in HEADINGS.items():
         heading(stem, *spec)
