@@ -126,9 +126,11 @@ BOXES = [
 ROOT_ATTRS_TO_DROP = {"xmlns", "xmlns:xlink", "width", "height", "role", "version", "x", "y"}
 
 
-def whiten(colour):
-    """Brand colours become white; near-white details become background so they read as cut-outs."""
-    if colour == "none":
+def whiten(colour, knockout=True):
+    """Brand colours become white; near-white details become background so they read as cut-outs.
+    Pass knockout=False for icons that are already white."""
+    if colour == "none" or not knockout:
+        return colour if colour == "none" else WHITE
         return colour
     m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", colour)
     if m:
@@ -141,7 +143,7 @@ def whiten(colour):
     return WHITE
 
 
-def load_icon(stem, x, y, size):
+def load_icon(stem, x, y, size, knockout=True):
     """Returns the icon as a white nested <svg> centred on (x, y) with its ids namespaced."""
     raw = (ASSETS / f"{stem}.svg").read_text(encoding="utf-8")
     open_tag = re.search(r"<svg\b([^>]*)>", raw)
@@ -151,11 +153,11 @@ def load_icon(stem, x, y, size):
     prefix = f"{stem}-"
     inner = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{prefix}{m.group(1)}"', inner)
     inner = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{prefix}{m.group(1)}"', inner)
-    inner = re.sub(r'\bfill="([^"]*)"', lambda m: f'fill="{whiten(m.group(1))}"', inner)
+    inner = re.sub(r'\bfill="([^"]*)"', lambda m: f'fill="{whiten(m.group(1), knockout)}"', inner)
 
     kept = {k: v for k, v in attrs.items() if k not in ROOT_ATTRS_TO_DROP}
     if "fill" in kept:
-        kept["fill"] = whiten(kept["fill"])
+        kept["fill"] = whiten(kept["fill"], knockout)
     kept.setdefault("preserveAspectRatio", "xMidYMid meet")
     attr_str = " ".join(f'{k}="{v}"' for k, v in kept.items())
     return (f'<svg x="{x - size / 2:g}" y="{y - size / 2:g}" width="{size}" height="{size}" '

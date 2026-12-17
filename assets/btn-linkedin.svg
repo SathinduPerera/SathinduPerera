@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="190" height="52" viewBox="0 0 190 52">
+<title>Linkedin</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .think { animation: think 4.5s ease-in-out infinite; }
+  @keyframes think { 50% { opacity: .8; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+</style>
+<path d="M13 1H177L189 13V39L177 51H13L1 39V13Z" fill="#0B0613" stroke="#FF8C1A" stroke-width="2"/>
+<path class="pulse" d="M15 6H175L184 15V37L175 46H15L6 37V15Z" fill="none" stroke="#FF8C1A" stroke-width="1"/>
+<svg x="24" y="14" width="24" height="24" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet"><path d="m116 3h-104a8.91 8.91 0 0 0 -9 8.8v104.42a8.91 8.91 0 0 0 9 8.78h104a8.93 8.93 0 0 0 9-8.81v-104.42a8.93 8.93 0 0 0 -9-8.77z" fill="#FFFFFF"/><g fill="#0B0613"><path d="m21.06 48.73h18.11v58.27h-18.11zm9.06-29a10.5 10.5 0 1 1 -10.5 10.49 10.5 10.5 0 0 1 10.5-10.49"/><path d="m50.53 48.73h17.36v8h.24c2.42-4.58 8.32-9.41 17.13-9.41 18.34-.04 21.74 12.03 21.74 27.68v32h-18.11v-28.35c0-6.75-.12-15.44-9.41-15.44s-10.87 7.36-10.87 15v28.79h-18.08z"/></g></svg>
+<text x="60" y="32" font-size="16" fill="#F2EDFF" text-anchor="start" font-weight="700" letter-spacing="3">LINKEDIN</text>
+</svg>

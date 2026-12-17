@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="190" height="52" viewBox="0 0 190 52">
+<title>Email</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .think { animation: think 4.5s ease-in-out infinite; }
+  @keyframes think { 50% { opacity: .8; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+</style>
+<path d="M13 1H177L189 13V39L177 51H13L1 39V13Z" fill="#0B0613" stroke="#FF8C1A" stroke-width="2"/>
+<path class="pulse" d="M15 6H175L184 15V37L175 46H15L6 37V15Z" fill="none" stroke="#FF8C1A" stroke-width="1"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"><rect x="25" y="18" width="22" height="16" rx="2"/><path d="M26 20L36 27L46 20"/></g>
+<text x="60" y="32" font-size="16" fill="#F2EDFF" text-anchor="start" font-weight="700" letter-spacing="3">EMAIL</text>
+</svg>
