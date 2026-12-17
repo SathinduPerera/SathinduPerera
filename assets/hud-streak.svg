@@ -1,13 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="46" viewBox="0 0 880 46">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="64" viewBox="0 0 880 64">
 <title>Github Streak</title>
 <style>
   text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
   .blink { animation: blink 1.6s steps(1) infinite; }
   @keyframes blink { 50% { opacity: .15; } }
-  .think { animation: think 4.5s ease-in-out infinite; }
-  @keyframes think { 50% { opacity: .8; } }
   .pulse { animation: pulse 3s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+  .vote { animation: magi-vote 8s steps(1, end) infinite both; }
+  @keyframes magi-vote { 0% { opacity: 1; } 1%, 4%, 7% { opacity: .12; } 2.5%, 5.5%, 9%, 100% { opacity: 1; } }
+  .verdict { animation: magi-verdict 8s steps(1, end) infinite both; }
+  @keyframes magi-verdict { 0%, 47%, 51% { opacity: .18; } 45%, 49%, 53%, 100% { opacity: 1; } }
+  .checkup { animation: checkup 1.6s steps(1, end) infinite; }
+  @keyframes checkup { 50% { opacity: .35; } }
+  .flow { stroke-dasharray: 10 90; animation: link-flow 1.4s linear infinite; }
+  @keyframes link-flow { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+  .magi-glow { animation: magi-glow 2s ease-in-out infinite; }
+  @keyframes magi-glow { 50% { opacity: .65; } }
+  .cursor { animation: cursor .9s steps(1, end) infinite; }
+  @keyframes cursor { 50% { fill-opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 <path d="M10 1H870L879 10V36L870 45H10L1 36V10Z" fill="#0B0613" stroke="#FF8C1A" stroke-width="1.5"/>
 <path d="M17 10H47L52 15V31L47 36H17L12 31V15Z" fill="#E0262B"/>

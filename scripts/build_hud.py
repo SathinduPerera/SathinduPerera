@@ -34,6 +34,10 @@ SIGNAL_GREEN = "#5CFF8A"
 CHAR_W = 0.6  # widest common monospace advance, in em; wrapping uses it so text never overflows
 
 WIDTH = 880
+# Vertical rhythm. GitHub adds 16px under every <p>; these add to that, inside the SVGs,
+# so the space scales with the image and is identical in every section.
+HEADING_GAP = 18  # transparent space under each title card, before its content
+DIVIDER_PAD = 14  # transparent space above and below the section divider
 
 # file stem: (code, heading, Eva tag on the right)
 HEADINGS = {
@@ -91,6 +95,10 @@ MAGI_CHECKUP = "定期検診"  # periodic checkup
 MAGI_DONE = "終了"  # complete
 MAGI_CODE = "CODE:127"
 MAGI_READOUT = ["FILE:AKAGI_CHK", "EXTENTION:0256", "EX_MODE:ON", "PRIORITY:A--"]
+# Deliberation loop: each unit flickers on in its number order, MAGI_VOTE_STEP apart,
+# then the ALL GREEN box answers. Units stay solid for most of the loop so they read.
+MAGI_CYCLE = 8
+MAGI_VOTE_STEP = 1.1
 
 # file stem: (label, icon stem or None for the drawn envelope, icon is already white)
 BUTTONS = {
@@ -103,10 +111,21 @@ STYLE = f"""<style>
   text {{ font-family: {MONO}; }}
   .blink {{ animation: blink 1.6s steps(1) infinite; }}
   @keyframes blink {{ 50% {{ opacity: .15; }} }}
-  .think {{ animation: think 4.5s ease-in-out infinite; }}
-  @keyframes think {{ 50% {{ opacity: .8; }} }}
   .pulse {{ animation: pulse 3s ease-in-out infinite; }}
   @keyframes pulse {{ 0%, 100% {{ opacity: .25; }} 50% {{ opacity: .7; }} }}
+  .vote {{ animation: magi-vote {MAGI_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes magi-vote {{ 0% {{ opacity: 1; }} 1%, 4%, 7% {{ opacity: .12; }} 2.5%, 5.5%, 9%, 100% {{ opacity: 1; }} }}
+  .verdict {{ animation: magi-verdict {MAGI_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes magi-verdict {{ 0%, 47%, 51% {{ opacity: .18; }} 45%, 49%, 53%, 100% {{ opacity: 1; }} }}
+  .checkup {{ animation: checkup 1.6s steps(1, end) infinite; }}
+  @keyframes checkup {{ 50% {{ opacity: .35; }} }}
+  .flow {{ stroke-dasharray: 10 90; animation: link-flow 1.4s linear infinite; }}
+  @keyframes link-flow {{ from {{ stroke-dashoffset: 10; }} to {{ stroke-dashoffset: -90; }} }}
+  .magi-glow {{ animation: magi-glow 2s ease-in-out infinite; }}
+  @keyframes magi-glow {{ 50% {{ opacity: .65; }} }}
+  .cursor {{ animation: cursor .9s steps(1, end) infinite; }}
+  @keyframes cursor {{ 50% {{ fill-opacity: 0; }} }}
+  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
 </style>"""
 
 
@@ -140,7 +159,7 @@ def write(name, parts):
 
 def heading(stem, code, title, tag):
     h = 46
-    parts = [svg_open(WIDTH, h, title.title())]
+    parts = [svg_open(WIDTH, h + HEADING_GAP, title.title())]
     parts.append(f'<path d="{octagon_path(1, 1, WIDTH - 2, h - 2, 9)}" fill="{BG}" stroke="{ORANGE}" stroke-width="1.5"/>')
     parts.append(f'<path d="{octagon_path(12, 10, 40, 26, 5)}" fill="{RED}"/>')
     parts.append(text(32, 28, code, 15, WHITE, "middle", True))
@@ -218,37 +237,51 @@ def magi_screen(ox, oy):
              f'<rect x="8" y="8" width="{MAGI_W - 16}" height="{MAGI_H - 16}" fill="none" stroke="{SCREEN_ORANGE}" stroke-opacity=".4"/>')
     p.append('<g filter="url(#glow)">')
 
-    # left: checkup, code and file readout
+    # left: checkup, code and file readout, with a blinking cursor after the last line
+    p.append('<g class="checkup">')
     teal_rule(p, 24, 280, 24)
     p.append(text(22, 84, MAGI_CHECKUP, 52, SCREEN_ORANGE, bold=True, extra=font(MINCHO)))
     teal_rule(p, 24, 280, 96)
+    p.append('</g>')
     p.append(text(24, 140, MAGI_CODE, 34, SCREEN_ORANGE, bold=True, spacing=4, extra=font(SANS)))
     for i, line in enumerate(MAGI_READOUT):
-        p.append(text(28, 166 + i * 18, line, 15, SCREEN_ORANGE, spacing=2.5, extra=font(SANS)))
+        last = i == len(MAGI_READOUT) - 1
+        cursor = '<tspan class="cursor"> █</tspan>' if last else ""
+        p.append(f'<text x="28" y="{166 + i * 18}" font-size="15" fill="{SCREEN_ORANGE}" letter-spacing="2.5"'
+                 f'{font(SANS)}>{escape(line)}{cursor}</text>')
 
-    # right, mirroring the left: checkup and the ALL GREEN / complete box
+    # right, mirroring the left: checkup, then the ALL GREEN / complete box as the verdict
+    p.append('<g class="checkup" style="animation-delay:-.8s">')
     teal_rule(p, 540, 796, 24)
     p.append(text(546, 84, MAGI_CHECKUP, 52, SCREEN_ORANGE, bold=True, extra=font(MINCHO)))
     teal_rule(p, 540, 796, 96)
+    p.append('</g><g class="verdict">')
     p.append(text(796, 140, "ALL GREEN", 13, SIGNAL_GREEN, "end", True, 1, extra=font(SANS)))
     p.append(f'<rect x="646" y="150" width="150" height="68" fill="none" stroke="{SIGNAL_GREEN}" stroke-width="2"/>'
              f'<rect x="652" y="156" width="138" height="56" fill="none" stroke="{SIGNAL_GREEN}" stroke-width="1.2"/>')
     p.append(text(721, 198, MAGI_DONE, 38, "#D8FFE6", "middle", True, 8, extra=font(MINCHO)))
+    p.append('</g>')
 
-    # links first, so the units cover their ends and only the gaps show
-    for (x1, y1), (x2, y2) in MAGI_LINKS:
-        p.append(f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{SCREEN_ORANGE}" stroke-width="9"/>')
-    p.append(text(MAGI_CX, 395, "MAGI", 34, SCREEN_ORANGE, "middle", True, 2, extra=font(SERIF)))
+    # links first, so the units cover their ends and only the gaps show, with energy running along them
+    for i, ((x1, y1), (x2, y2)) in enumerate(MAGI_LINKS):
+        d = f"M{x1} {y1}L{x2} {y2}"
+        p.append(f'<path d="{d}" stroke="{SCREEN_ORANGE}" stroke-width="9"/>'
+                 f'<path class="flow" style="animation-delay:{i * .45:.2f}s" d="{d}" pathLength="100" '
+                 f'stroke="#FFD1B0" stroke-width="2.5" stroke-linecap="round"/>')
+    p.append(f'<g class="magi-glow">{text(MAGI_CX, 395, "MAGI", 34, SCREEN_ORANGE, "middle", True, 2, extra=font(SERIF))}</g>')
 
     labels = []
-    for i, (name, role, body, poly, (nx, ny, anchor), (bx, by, bw)) in enumerate(MAGI_UNITS):
+    for name, role, body, poly, (nx, ny, anchor), (bx, by, bw) in MAGI_UNITS:
+        # vote in number order (MELCHIOR·1 first); panel and text share the delay so they blink together
+        vote = f'class="vote" style="animation-delay:{(int(name[-1]) - 1) * MAGI_VOTE_STEP:.2f}s"'
         pts = " ".join(f"{x},{y}" for x, y in poly)
-        p.append(f'<g class="think" style="animation-delay:{i * 1.5}s">'
-                 f'<polygon points="{pts}" fill="{MINT}" stroke="{SCREEN_ORANGE}" stroke-width="2"/></g>')
+        p.append(f'<g {vote}><polygon points="{pts}" fill="{MINT}" stroke="{SCREEN_ORANGE}" stroke-width="2"/></g>')
+        labels.append(f'<g {vote}>')
         labels.append(text(nx, ny, name, MAGI_NAME_SIZE, "#050304", anchor, True, 1.5, extra=font(SANS)))
         labels.append(text(nx, ny + 20, role, 11, MINT_INK, anchor, True, 3))
         for j, line in enumerate(wrap(body, bw, MAGI_BODY_SIZE)):
             labels.append(text(bx, by + j * MAGI_BODY_LINE, line, MAGI_BODY_SIZE, MINT_INK, bold=True))
+        labels.append('</g>')
     p.append('</g>')
     p.append(f'<rect width="{MAGI_W}" height="{MAGI_H}" fill="url(#crt)"/>')
     # labels sit above the glow and scan lines so they stay crisp
@@ -288,7 +321,34 @@ def button(stem, label, icon, already_white):
 
 
 
+def divider():
+    """Section ruler: tick-marked rails either side of a small AT-field octagon."""
+    rail_h, cy = 20, DIVIDER_PAD + 10
+    cx, gap = WIDTH / 2, 26
+    parts = [svg_open(WIDTH, rail_h + 2 * DIVIDER_PAD, "Section divider")]
+    for x1, x2 in ((24, cx - gap), (cx + gap, WIDTH - 24)):
+        parts.append(f'<path d="M{x1:g} {cy}H{x2:g}" stroke="{ORANGE}" stroke-width="1.5"/>')
+        parts.append(f'<path d="M{x1 + 30:g} {cy + 5}H{x2 - 30:g}" stroke="{PURPLE}" stroke-opacity=".45" '
+                     f'stroke-dasharray="2 4"/>')
+    # ruler ticks, every fifth one long, fading towards the edges
+    step, n = 12, int((cx - gap - 40) // 12)
+    for i in range(n + 1):
+        tall = 8 if i % 5 == 0 else 4
+        fade = 0.25 + 0.75 * i / n
+        for x in (cx - gap - 6 - (n - i) * step, cx + gap + 6 + (n - i) * step):
+            parts.append(f'<path d="M{x:g} {cy}V{cy - tall}" stroke="{ORANGE}" stroke-opacity="{1.25 - fade:.2f}"/>')
+    for x in (20, WIDTH - 24):
+        parts.append(f'<rect x="{x}" y="{cy - 6}" width="4" height="12" fill="{RED}"/>')
+    side = 2 * 11 / (1 + 2 ** 0.5)
+    parts.append(f'<path d="{octagon_path(cx - 11, cy - 11, 22, 22, side / 2 ** 0.5)}" fill="{BG}" '
+                 f'stroke="{ORANGE}" stroke-width="2"/>')
+    parts.append(f'<path class="pulse" d="{octagon_path(cx - 5, cy - 5, 10, 10, side / 2 ** 0.5 * 5 / 11)}" '
+                 f'fill="{ORANGE}"/>')
+    write("hud-divider", parts)
+
+
 def build():
+    divider()
     for stem, spec in HEADINGS.items():
         heading(stem, *spec)
     about_panel()
