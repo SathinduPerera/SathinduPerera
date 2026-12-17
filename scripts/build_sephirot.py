@@ -17,6 +17,8 @@ To add or move a skill, edit SEPHIROT or PATH_NODES and re-run:
 import base64
 import math
 import re
+import struct
+import zlib
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -32,6 +34,7 @@ PAD = 24
 BG = "#0B0613"
 INK = "#F2EDFF"  # engraving lines, a touch off white
 WHITE = "#FFFFFF"
+ORANGE = "#FF8C1A"
 SERIF = "'Times New Roman', Times, serif"
 
 # sephirah: (centre x, centre y, outer radius, icon file stem), measured from the engraving
@@ -123,6 +126,16 @@ BOXES = [
     (928, 965, 136, 80, ["248 Affirmative", "Precepts of", "the Law"], (838, 1005)),
 ]
 
+# Animation. Every CYCLE seconds a flash runs down the tree in FLASH_ORDER, one sephirah
+# every STEP seconds, and energy pours down each channel just after its upper sephirah
+# flashes. The Hebrew rings turn on their own, and a scan band sweeps the panel.
+FLASH_ORDER = ["KETER", "CHOKMAH", "BINAH", "CHESED", "GEVURAH",
+               "TIFERET", "NETZACH", "HOD", "YESOD", "MALKUTH"]
+CYCLE, STEP = 9, 0.6
+POUR_FRACTION = 0.22  # share of the cycle a pulse takes to run the length of a channel
+SPIN_SECONDS = 90
+SCAN_SECONDS = 7
+
 ROOT_ATTRS_TO_DROP = {"xmlns", "xmlns:xlink", "width", "height", "role", "version", "x", "y"}
 
 
@@ -143,31 +156,39 @@ def whiten(colour, knockout=True):
     return WHITE
 
 
-def load_icon(stem, x, y, size, knockout=True):
-    """Returns the icon as a white nested <svg> centred on (x, y) with its ids namespaced."""
+def load_icon(stem, x, y, size, knockout=True, keep_colour=False):
+    """Returns the icon as a white nested <svg> centred on (x, y) with its ids namespaced.
+    keep_colour=True leaves the brand colours alone, under a separate id namespace."""
     raw = (ASSETS / f"{stem}.svg").read_text(encoding="utf-8")
     open_tag = re.search(r"<svg\b([^>]*)>", raw)
     inner = raw[open_tag.end():raw.rindex("</svg>")]
     attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', open_tag.group(1)))
 
-    prefix = f"{stem}-"
+    prefix = f"{stem}-c-" if keep_colour else f"{stem}-"
     inner = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{prefix}{m.group(1)}"', inner)
     inner = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{prefix}{m.group(1)}"', inner)
-    inner = re.sub(r'\bfill="([^"]*)"', lambda m: f'fill="{whiten(m.group(1), knockout)}"', inner)
+    inner = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{prefix}{m.group(1)})", inner)
+    if not keep_colour:
+        inner = re.sub(r'\bfill="([^"]*)"', lambda m: f'fill="{whiten(m.group(1), knockout)}"', inner)
 
     kept = {k: v for k, v in attrs.items() if k not in ROOT_ATTRS_TO_DROP}
     if "fill" in kept:
-        kept["fill"] = whiten(kept["fill"], knockout)
+        kept["fill"] = kept["fill"] if keep_colour else whiten(kept["fill"], knockout)
     kept.setdefault("preserveAspectRatio", "xMidYMid meet")
     attr_str = " ".join(f'{k}="{v}"' for k, v in kept.items())
     return (f'<svg x="{x - size / 2:g}" y="{y - size / 2:g}" width="{size}" height="{size}" '
             f'{attr_str}>{inner}</svg>')
 
 
-def node(x, y, r, stem, icon_size):
-    """A background disc over the engraving's circle, a white ring, and the icon."""
-    return (f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{BG}" stroke="{WHITE}" stroke-width="3"/>'
-            + load_icon(stem, x, y, icon_size))
+def node(x, y, r, stem, icon_size, tint_delay=None):
+    """A background disc over the engraving's circle, a white ring, and the icon. With
+    tint_delay, a brand-coloured copy fades in over the white one at that point in the cycle."""
+    out = (f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{BG}" stroke="{WHITE}" stroke-width="3"/>'
+           + load_icon(stem, x, y, icon_size))
+    if tint_delay is not None:
+        out += (f'<g class="tint" style="animation-delay:{tint_delay:.2f}s">'
+                + load_icon(stem, x, y, icon_size, keep_colour=True) + '</g>')
+    return out
 
 
 def text(x, y, s, size, anchor="middle", bold=False, extra=""):
@@ -193,12 +214,62 @@ def channel_label(n, a, b):
     return text(x, y, f"Channel {n}", 13, extra=f' dominant-baseline="central" transform="rotate({angle:.1f} {x:g} {y:g})"')
 
 
+def png_chunk(kind, body):
+    return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+
+def inked_png():
+    """The engraving with its palette recoloured: paper becomes transparent and ink becomes
+    INK, with a steep alpha slope that drops scan noise. Baking this in, instead of using
+    an SVG filter, keeps the rotating rings cheap to redraw."""
+    data = ENGRAVING.read_bytes()
+    ink = bytes(int(INK[i:i + 2], 16) for i in (1, 3, 5))
+    out, i = [data[:8]], 8
+    while i < len(data):
+        n, = struct.unpack(">I", data[i:i + 4])
+        kind, body = data[i + 4:i + 8], data[i + 8:i + 8 + n]
+        if kind == b"PLTE":
+            greys = body[0::3]  # the palette is greyscale
+            alpha = bytes(round(255 * min(1, max(0, 1.15 - 1.35 * v / 255))) for v in greys)
+            out += [png_chunk(b"PLTE", ink * len(greys)), png_chunk(b"tRNS", alpha)]
+        elif kind != b"gAMA":
+            out.append(data[i:i + 12 + n])
+        i += 12 + n
+    return b"".join(out)
+
+
+def regular_octagon(cx, cy, r):
+    pts = []
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        pts.append(f"{cx + r * math.cos(a):.1f},{cy + r * math.sin(a):.1f}")
+    return " ".join(pts)
+
+
+def animation_style():
+    return f"""<style>
+  .flash {{ opacity: 0; animation: flash {CYCLE}s linear infinite both; }}
+  @keyframes flash {{ 0% {{ opacity: 0; }} 3% {{ opacity: 1; }} 14%, 100% {{ opacity: 0; }} }}
+  .ripple {{ opacity: 0; transform-box: fill-box; transform-origin: center;
+            animation: ripple {CYCLE}s ease-out infinite both; }}
+  @keyframes ripple {{ 0% {{ opacity: 0; transform: scale(1); }} 1% {{ opacity: .9; }}
+                      18%, 100% {{ opacity: 0; transform: scale(2.4); }} }}
+  .pour {{ stroke-dasharray: 8 200; stroke-dashoffset: 8; animation: pour {CYCLE}s linear infinite both; }}
+  @keyframes pour {{ 0% {{ stroke-dashoffset: 8; opacity: 0; }} 1% {{ opacity: 1; }}
+                    {POUR_FRACTION * 100:g}% {{ stroke-dashoffset: -100; opacity: 1; }}
+                    {POUR_FRACTION * 100 + 1:g}%, 100% {{ stroke-dashoffset: -100; opacity: 0; }} }}
+  .tint {{ opacity: 0; animation: tint {CYCLE}s linear infinite both; }}
+  @keyframes tint {{ 0% {{ opacity: 0; }} 2%, 16% {{ opacity: 1; }} 24%, 100% {{ opacity: 0; }} }}
+  .scan {{ animation: scan {SCAN_SECONDS}s linear infinite; }}
+  @keyframes scan {{ to {{ transform: translateY({HEIGHT + 2 * PAD + 160}px); }} }}
+  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+</style>"""
+
+
 def build():
-    png = base64.b64encode(ENGRAVING.read_bytes()).decode("ascii")
-    r, g, b = (int(INK[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    # Paper becomes transparent and ink becomes INK; the steep alpha slope drops scan noise.
-    ink_matrix = f"0 0 0 0 {r:.3f}  0 0 0 0 {g:.3f}  0 0 0 0 {b:.3f}  -1.35 0 0 0 1.15"
+    png = base64.b64encode(inked_png()).decode("ascii")
     centre = {k: v[:2] for k, v in SEPHIROT.items()}
+    flash_at = {name: i * STEP for i, name in enumerate(FLASH_ORDER)}
 
     canals = [f"M{centre[a][0]} {centre[a][1]}L{centre[b][0]} {centre[b][1]}" for a, b in PATHS]
     canals += [f"M{x + (w if end[0] > x else 0)} {end[1]}L{end[0]} {end[1]}" for x, _, w, _, _, end in BOXES]
@@ -206,13 +277,26 @@ def build():
 
     parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{WIDTH + 2 * PAD}" height="{HEIGHT + 2 * PAD}" viewBox="{-PAD} {-PAD} {WIDTH + 2 * PAD} {HEIGHT + 2 * PAD}">
 <title>Tech stack on the Sephirot</title>
+{animation_style()}
 <defs>
-  <filter id="ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="{ink_matrix}"/></filter>
-  <mask id="circles"><rect width="{WIDTH}" height="{HEIGHT}" fill="#000"/>{"".join(f'<circle cx="{x}" cy="{y}" r="{rr + 5}" fill="#fff"/>' for x, y, rr, _ in SEPHIROT.values())}{"".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>' for x, y, w, h in TABLETS)}</mask>
+  <image id="engr" width="{WIDTH}" height="{HEIGHT}" href="data:image/png;base64,{png}"/>
+  {"".join(f'<clipPath id="ring-{i}"><circle cx="{x}" cy="{y}" r="{rr + 5}"/></clipPath>' for i, (x, y, rr, _) in enumerate(SEPHIROT.values()))}
+  <clipPath id="tablets">{"".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}"/>' for x, y, w, h in TABLETS)}</clipPath>
+  <clipPath id="panel"><rect x="{-PAD}" y="{-PAD}" width="{WIDTH + 2 * PAD}" height="{HEIGHT + 2 * PAD}" rx="28"/></clipPath>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="scanband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}" stop-opacity="0"/><stop offset=".85" stop-color="{INK}" stop-opacity=".07"/><stop offset=".97" stop-color="{INK}" stop-opacity=".16"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></linearGradient>
 </defs>
 <rect x="{-PAD}" y="{-PAD}" width="{WIDTH + 2 * PAD}" height="{HEIGHT + 2 * PAD}" rx="28" fill="{BG}"/>
 <path d="{canal_d}" fill="none" stroke="{INK}" stroke-width="{CANAL_OUTER}"/>
 <path d="{canal_d}" fill="none" stroke="{BG}" stroke-width="{CANAL_INNER}"/>''']
+
+    # Energy pulses ride inside the channels, under the labels, circles and nodes.
+    parts.append(f'<g fill="none" stroke="{ORANGE}" stroke-width="7" stroke-linecap="round">')
+    for a, b in PATHS:
+        (x1, y1), (x2, y2) = centre[a], centre[b]
+        parts.append(f'<path class="pour" style="animation-delay:{flash_at[a] + .15:.2f}s" pathLength="100" '
+                     f'd="M{x1} {y1}L{x2} {y2}"/>')
+    parts.append("</g>")
 
     occupied = {(a, b) for a, b, _, _ in PATH_NODES}
     parts.append(f'<g font-family="{SERIF}" fill="{INK}" font-style="italic">')
@@ -224,8 +308,13 @@ def build():
     # Background discs keep the channels out of the circles, then the engraving shows only there.
     for x, y, rr, _ in SEPHIROT.values():
         parts.append(f'<circle cx="{x}" cy="{y}" r="{rr + 3}" fill="{BG}"/>')
-    parts.append(f'<image width="{WIDTH}" height="{HEIGHT}" filter="url(#ink)" mask="url(#circles)" '
-                 f'href="data:image/png;base64,{png}"/>')
+    # Each circle's engraving turns slowly, alternating direction.
+    for i, (x, y, _, _) in enumerate(SEPHIROT.values()):
+        turn = 360 if i % 2 == 0 else -360
+        parts.append(f'<g clip-path="url(#ring-{i})"><use href="#engr">'
+                     f'<animateTransform attributeName="transform" type="rotate" from="0 {x} {y}" '
+                     f'to="{turn} {x} {y}" dur="{SPIN_SECONDS}s" repeatCount="indefinite"/></use></g>')
+    parts.append('<use href="#engr" clip-path="url(#tablets)"/>')
 
     # Half-dark disc above the crown
     kx = centre["KETER"][0]
@@ -246,11 +335,27 @@ def build():
                               extra=' dominant-baseline="central"'))
     parts.append("</g>")
 
-    for x, y, _, stem in SEPHIROT.values():
-        parts.append(node(x, y, NODE_R, stem, NODE_ICON))
+    # Lightning flash: a glow and an AT-field ripple at each sephirah in turn.
+    for name in FLASH_ORDER:
+        x, y = centre[name]
+        delay = f'style="animation-delay:{flash_at[name]:.2f}s"'
+        parts.append(f'<polygon class="ripple" {delay} points="{regular_octagon(x, y, NODE_R + 10)}" '
+                     f'fill="none" stroke="{ORANGE}" stroke-width="3"/>')
+        parts.append(f'<circle class="flash" {delay} cx="{x}" cy="{y}" r="{NODE_R + 6}" fill="none" '
+                     f'stroke="{ORANGE}" stroke-width="5" filter="url(#soft)"/>')
+
+    for name, (x, y, _, stem) in SEPHIROT.items():
+        parts.append(node(x, y, NODE_R, stem, NODE_ICON, tint_delay=flash_at[name]))
     for a, b, stem, t in PATH_NODES:
         x, y = lerp(centre[a], centre[b], t)
-        parts.append(node(x, y, PATH_NODE_R, stem, PATH_NODE_ICON))
+        # The pulse's head (8 of 108 dash units ahead) reaches t along the channel at this point.
+        arrive = flash_at[a] + .15 + POUR_FRACTION * CYCLE * 100 * t / 108
+        parts.append(f'<circle class="flash" style="animation-delay:{arrive:.2f}s" cx="{x:g}" cy="{y:g}" '
+                     f'r="{PATH_NODE_R + 5}" fill="none" stroke="{ORANGE}" stroke-width="4" filter="url(#soft)"/>')
+        parts.append(node(x, y, PATH_NODE_R, stem, PATH_NODE_ICON, tint_delay=arrive))
+
+    parts.append(f'<g clip-path="url(#panel)"><rect class="scan" x="{-PAD}" y="{-PAD - 160}" '
+                 f'width="{WIDTH + 2 * PAD}" height="160" fill="url(#scanband)"/></g>')
 
     parts.append("</svg>\n")
     OUT.write_text("\n".join(parts), encoding="utf-8")
