@@ -64,11 +64,18 @@ Catches MCP tools that change after you've approved them. When a server rewrites
   <img src="assets/postman.svg" alt="Postman" title="Postman" height="40">
 </p>
 
+#### Cloud
+
+<p>
+  <img src="assets/azure.svg" alt="Azure" title="Azure" height="40">
+</p>
+
 #### AI tools
 
 <p>
   <img src="assets/claude.svg" alt="Claude" title="Claude" height="40">
   <img src="assets/ollama.svg" alt="Ollama" title="Ollama" height="40">
+  <img src="assets/azure-ai-foundry.svg" alt="Azure AI Foundry" title="Azure AI Foundry" height="40">
 </p>
 
 ### 🔥 GitHub streak
