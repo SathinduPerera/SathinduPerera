@@ -66,10 +66,10 @@ TYPING_PAUSE = 0.8   # seconds a finished line stays up
 # For a font viewers already have (e.g. Times New Roman), set TYPING_EMBED = False, put its
 # name first in TYPING_FAMILY, and point TYPING_METRICS at a local copy for the widths.
 TYPING_FAMILY = MONO
-TYPING_METRICS = ASSETS / "fonts" / "VT323-Regular.ttf"
+TYPING_METRICS = ASSETS / "fonts" / "ShipporiMinchoB1-ExtraBold.ttf"
 TYPING_EMBED = True
 TYPING_WEIGHT = 400
-TYPING_SIZE = 30
+TYPING_SIZE = 26
 TYPING_CONDENSE = 1  # horizontal squeeze, e.g. 0.86 for a condensed title-card look
 
 ABOUT_TITLE = ("MAGI SYSTEM // PERSONNEL FILE", "CLEARANCE: OPEN")
