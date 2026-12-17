@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="46" viewBox="0 0 880 46">
+<title>Connect</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .think { animation: think 4.5s ease-in-out infinite; }
+  @keyframes think { 50% { opacity: .8; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+</style>
+<path d="M10 1H870L879 10V36L870 45H10L1 36V10Z" fill="#0B0613" stroke="#FF8C1A" stroke-width="1.5"/>
+<path d="M17 10H47L52 15V31L47 36H17L12 31V15Z" fill="#E0262B"/>
+<text x="32" y="28" font-size="15" fill="#FFFFFF" text-anchor="middle" font-weight="700">03</text>
+<text x="64" y="29" font-size="16" font-weight="700" letter-spacing="3" fill="#F2EDFF"><tspan fill="#FF8C1A">//</tspan> CONNECT</text>
+<text x="722" y="27" font-size="10.5" fill="#FF8C1A" text-anchor="end" letter-spacing="3">COMMS CHANNEL</text>
+<rect x="734" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="1.00"/>
+<rect x="742" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.93"/>
+<rect x="750" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.86"/>
+<rect x="758" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.79"/>
+<rect x="766" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.72"/>
+<rect x="774" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.65"/>
+<rect x="782" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.58"/>
+<rect x="790" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.51"/>
+<rect x="798" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.44"/>
+<rect x="806" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.37"/>
+<rect x="814" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.30"/>
+<rect x="822" y="17" width="3.5" height="12" fill="#FF8C1A" opacity="0.23"/>
+<rect class="blink" x="848" y="18" width="10" height="10" fill="#44B78B"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="262" viewBox="0 0 880 262">
+<title>About me</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .think { animation: think 4.5s ease-in-out infinite; }
+  @keyframes think { 50% { opacity: .8; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+</style>
+<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#9B6BFF" opacity=".07"/></pattern></defs>
+<rect width="880" height="262" rx="6" fill="#0B0613"/><rect width="880" height="262" rx="6" fill="url(#scan)"/>
+<rect x=".75" y=".75" width="878.5" height="260.5" rx="6" fill="none" stroke="#9B6BFF" stroke-opacity=".45" stroke-width="1.5"/>
+<path d="M8 30V8H30" fill="none" stroke="#FF8C1A" stroke-width="3"/>
+<path d="M872 30V8H850" fill="none" stroke="#FF8C1A" stroke-width="3"/>
+<path d="M8 232V254H30" fill="none" stroke="#FF8C1A" stroke-width="3"/>
+<path d="M872 232V254H850" fill="none" stroke="#FF8C1A" stroke-width="3"/>
+<rect x="28" y="19" width="4" height="15" fill="#E0262B"/>
+<text x="40" y="31" font-size="13" fill="#FF8C1A" text-anchor="start" font-weight="700" letter-spacing="3">MAGI SYSTEM // PERSONNEL FILE</text>
+<text x="852" y="31" font-size="10.5" fill="#9B6BFF" text-anchor="end" letter-spacing="3">CLEARANCE: OPEN</text>
+<path d="M28 45H852" stroke="#FF8C1A" stroke-opacity=".5" stroke-dasharray="2 4"/>
+<text x="40" y="72" font-size="11" fill="#9B6BFF" text-anchor="start" font-weight="700" letter-spacing="3">NAME</text>
+<text x="200" y="72" font-size="13" fill="#F2EDFF" text-anchor="start">Sathindu Perera</text>
+<path d="M40 85H840" stroke="#9B6BFF" stroke-opacity=".2"/>
+<text x="40" y="105" font-size="11" fill="#9B6BFF" text-anchor="start" font-weight="700" letter-spacing="3">DESIGNATION</text>
+<text x="200" y="105" font-size="13" fill="#F2EDFF" text-anchor="start">Co-founder of NovaPods</text>
+<path d="M40 118H840" stroke="#9B6BFF" stroke-opacity=".2"/>
+<text x="40" y="138" font-size="11" fill="#9B6BFF" text-anchor="start" font-weight="700" letter-spacing="3">ASSIGNMENT</text>
+<text x="200" y="138" font-size="13" fill="#F2EDFF" text-anchor="start">Forward deployment: taking products into customer environments and making them</text>
+<text x="200" y="157" font-size="13" fill="#F2EDFF" text-anchor="start">work</text>
+<path d="M40 170H840" stroke="#9B6BFF" stroke-opacity=".2"/>
+<text x="40" y="190" font-size="11" fill="#9B6BFF" text-anchor="start" font-weight="700" letter-spacing="3">TRAINING</text>
+<text x="200" y="190" font-size="13" fill="#F2EDFF" text-anchor="start">Software Engineering undergraduate at IIT</text>
+<path d="M40 203H840" stroke="#9B6BFF" stroke-opacity=".2"/>
+<text x="40" y="223" font-size="11" fill="#9B6BFF" text-anchor="start" font-weight="700" letter-spacing="3">STATUS</text>
+<rect class="blink" x="200" y="214" width="9" height="9" fill="#44B78B"/>
+<text x="217" y="223" font-size="13" fill="#F2EDFF" text-anchor="start">Open to collaborating on deployment, infrastructure and product engineering</text>
+</svg>

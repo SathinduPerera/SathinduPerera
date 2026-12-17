@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="110" viewBox="0 0 1200 110">
+<style>
+  .ring { fill: none; stroke: #FF8C1A; stroke-width: 2.5; vector-effect: non-scaling-stroke;
+          transform-box: fill-box; transform-origin: center; opacity: 0;
+          animation: ripple 6s cubic-bezier(.2,.6,.4,1) infinite; }
+  @keyframes ripple {
+    0%   { transform: scale(.15); opacity: 0; }
+    12%  { opacity: .9; }
+    100% { transform: scale(7); opacity: 0; }
+  }
+  .static { fill: none; stroke: #FF8C1A; stroke-width: 1; }
+</style>
+<defs>
+  <radialGradient id="core" cx="50%" cy="100%" r="60%">
+    <stop offset="0" stop-color="#FF8C1A" stop-opacity=".4"/>
+    <stop offset=".5" stop-color="#FF8C1A" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#FF8C1A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" x2="1">
+    <stop offset="0" stop-color="#0B0613"/>
+    <stop offset=".2" stop-color="#0B0613" stop-opacity="0"/>
+    <stop offset=".8" stop-color="#0B0613" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0B0613"/>
+  </linearGradient>
+  <!-- flat-topped regular octagon, circumradius 80, centred on the bottom edge -->
+  <polygon id="oct" points="673.9,140.6 630.6,183.9 569.4,183.9 526.1,140.6 526.1,79.4 569.4,36.1 630.6,36.1 673.9,79.4"/>
+  <clipPath id="panel"><rect width="1200" height="110" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#panel)">
+  <rect width="1200" height="110" fill="#0B0613"/>
+  <rect width="1200" height="110" fill="url(#core)"/>
+
+  <g transform="translate(600 110)">
+    <use href="#oct" class="static" opacity=".35" transform="translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".22" transform="scale(1.9) translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".14" transform="scale(3.2) translate(-600 -110)"/>
+    <use href="#oct" class="static" opacity=".08" transform="scale(4.8) translate(-600 -110)"/>
+  </g>
+
+  <use href="#oct" class="ring"/>
+  <use href="#oct" class="ring" style="animation-delay:1.5s"/>
+  <use href="#oct" class="ring" style="animation-delay:3s"/>
+  <use href="#oct" class="ring" style="animation-delay:4.5s"/>
+
+  <rect width="1200" height="110" fill="url(#edge)"/>
+  <rect x="28" y="84" width="150" height="3" fill="#E0262B"/>
+  <rect x="1022" y="84" width="150" height="3" fill="#E0262B"/>
+</g>
+<rect x="1" y="1" width="1198" height="108" rx="13" fill="none" stroke="#6B3FA0" stroke-opacity=".6"/>
+</svg>
