@@ -60,7 +60,7 @@
   <text x="1172" y="182" text-anchor="end" class="hud">PATTERN: ENGINEER</text>
 
   <text x="600" y="122" text-anchor="middle" class="name" textLength="640" lengthAdjust="spacingAndGlyphs">SATHINDU PERERA</text>
-  <text x="600" y="156" text-anchor="middle" class="sub">FORWARD DEPLOYMENT ENGINEER</text>
+  <text x="600" y="156" text-anchor="middle" class="sub">FORWARD DEPLOYED ENGINEER</text>
 </g>
 <rect x="1" y="1" width="1198" height="218" rx="13" fill="none" stroke="#6B3FA0" stroke-opacity=".6"/>
 </svg>

@@ -1,13 +1,13 @@
 <p><img src="assets/at-field-header.svg" alt="Sathindu Perera" width="100%"></p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=9B6BFF&center=true&vCenter=true&width=520&lines=Co-founder+of+NovaPods;Forward+Deployment+Engineer;Shipping+software+into+the+real+world" alt="Co-founder of NovaPods · Forward Deployment Engineer · Shipping software into the real world">
+  <img src="assets/typing.svg" width="800" alt="Co-founder of NovaPods · Forward Deployed Engineer · Shipping software into the real world · GOD'S IN HIS HEAVEN. ALL'S RIGHT WITH THE WORLD.">
 </p>
 
 <p><img src="assets/hud-about.svg" width="100%" alt="About me"></p>
 
 <!-- TODO: link NovaPods once the URL is confirmed, e.g. [NovaPods](https://...) -->
-<p><img src="assets/panel-about.svg" width="100%" alt="Sathindu Perera. Co-founder of NovaPods. Focused on forward deployment: taking products into customer environments and making them work. Software Engineering undergraduate at IIT. Open to collaborating on deployment, infrastructure and product engineering."></p>
+<p><img src="assets/panel-about.svg" width="100%" alt="Sathindu Perera. Co-founder of NovaPods. Focused on forward deployment: taking products into customer environments and making them work. Software Engineering undergraduate at IIT. Open to collaborating on deployment, infrastructure and product engineering. NERV emblem."></p>
 
 <p><img src="assets/hud-divider.svg" width="100%" alt=""></p>
 
