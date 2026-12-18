@@ -78,6 +78,7 @@ PATH_NODES = [
     ("TIFERET", "HOD", "html", 0.5),
     ("NETZACH", "YESOD", "postman", 0.55),
     ("HOD", "MALKUTH", "azure-ai-foundry", 0.5),
+    ("CHESED", "TIFERET", "astro", 0.5),
 ]
 PATH_NODE_R, PATH_NODE_ICON = 34, 40
 

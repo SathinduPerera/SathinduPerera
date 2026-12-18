@@ -26,6 +26,8 @@
   .boot-label { animation: boot-label 4s steps(1, end) infinite both; }
   @keyframes boot-label { 0% { opacity: 0; } 26.00% { opacity: 1; }
                           28.00% { opacity: .15; } 31.00%, 100% { opacity: 1; } }
+  .chip-scan { opacity: 0; animation: chip-scan var(--scan-cycle) steps(1, end) infinite both; }
+  @keyframes chip-scan { 0% { opacity: 1; } 3%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 <defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#9B6BFF" opacity=".07"/></pattern></defs>

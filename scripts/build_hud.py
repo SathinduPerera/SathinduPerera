@@ -72,6 +72,20 @@ TYPING_WEIGHT = 400
 TYPING_SIZE = 26
 TYPING_CONDENSE = 1  # horizontal squeeze, e.g. 0.86 for a condensed title-card look
 
+# Skill list under the tree, drawn as a manifest: (category, [(name, icon file stem)])
+SKILLS_TITLE = "MAGI SYSTEM // ARMAMENT MANIFEST"
+SKILL_GROUPS = [
+    ("LANGUAGES", [("Python", "python"), ("JavaScript", "javascript"), ("TypeScript", "typescript"),
+                   ("Java", "java")]),
+    ("FRAMEWORKS", [("Django", "django"), ("React", "react"), ("Astro", "astro"), ("Expo", "expo"),
+                    ("Node.js", "nodejs")]),
+    ("WEB", [("HTML5", "html"), ("CSS3", "css")]),
+    ("TOOLS", [("Docker", "docker"), ("Postman", "postman")]),
+    ("CLOUD", [("Azure", "azure")]),
+    ("AI TOOLS", [("Claude", "claude"), ("Ollama", "ollama"), ("Azure AI Foundry", "azure-ai-foundry")]),
+]
+SKILL_SCAN = 0.3  # seconds between chips as the scan light passes along them
+
 ABOUT_TITLE = ("MAGI SYSTEM // PERSONNEL FILE", "CLEARANCE: OPEN")
 ABOUT_ROWS = [
     ("NAME", "Sathindu Perera"),
@@ -181,6 +195,8 @@ STYLE = f"""<style>
   .boot-label {{ animation: boot-label {BUTTON_CYCLE}s steps(1, end) infinite both; }}
   @keyframes boot-label {{ 0% {{ opacity: 0; }} {loop_pct(BOOT_LABEL[0])} {{ opacity: 1; }}
                           {loop_pct(BOOT_LABEL[1])} {{ opacity: .15; }} {loop_pct(BOOT_LABEL[2])}, 100% {{ opacity: 1; }} }}
+  .chip-scan {{ opacity: 0; animation: chip-scan var(--scan-cycle) steps(1, end) infinite both; }}
+  @keyframes chip-scan {{ 0% {{ opacity: 1; }} 3%, 100% {{ opacity: 0; }} }}
   @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
 </style>"""
 
@@ -246,6 +262,61 @@ def panel_frame(parts, w, h, title, tag):
 
 
 BODY_TOP = 72  # baseline of the first line under the title strip
+
+
+def skills_panel():
+    """The skill list as a manifest: one row per category, each skill an octagon chip with its
+    white icon. An orange scan light steps along the chips in reading order."""
+    key_x, chip_x0, right = 40, 200, WIDTH - 40
+    chip_h, gap, size = 28, 8, 12.5
+    rows, y, n = [], 60, 0
+    for key, skills in SKILL_GROUPS:
+        x, line_y, chips = chip_x0, y, []
+        for name, stem in skills:
+            cw = 12 + 16 + 8 + len(name) * size * CHAR_W + 12
+            if x + cw > right and x > chip_x0:
+                x, line_y = chip_x0, line_y + chip_h + gap
+            chips.append((name, stem, x, line_y, cw, n))
+            x += cw + gap
+            n += 1
+        rows.append((key, y, chips))
+        y = line_y + chip_h + 14
+    h = y + 10
+    cycle = n * SKILL_SCAN + 1.5
+
+    parts = [svg_open(WIDTH, h, "Skill list")]
+    parts.append(f'<style>svg {{ --scan-cycle: {cycle:.2f}s; }}</style>')
+    panel_frame(parts, WIDTH, h, SKILLS_TITLE, f"{n} UNITS REGISTERED")
+    for i, (key, top, chips) in enumerate(rows):
+        if i:
+            parts.append(f'<path d="M{key_x} {top - 7}H{right}" stroke="{PURPLE}" stroke-opacity=".2"/>')
+        parts.append(text(key_x, top + chip_h / 2, key, 11, PURPLE, bold=True, spacing=3,
+                          extra=' dominant-baseline="central"'))
+        for name, stem, x, cy, cw, k in chips:
+            outline = octagon_path(x, cy, cw, chip_h, 7)
+            parts.append(f'<path d="{outline}" fill="{BG}" stroke="{ORANGE}" stroke-opacity=".55" stroke-width="1.2"/>')
+            parts.append(f'<path class="chip-scan" style="animation-delay:{k * SKILL_SCAN:.2f}s" d="{outline}" '
+                         f'fill="{ORANGE}" fill-opacity=".14" stroke="{ORANGE}" stroke-width="2"/>')
+            parts.append(load_icon(stem, x + 12 + 8, cy + chip_h / 2, 16))
+            parts.append(text(x + 36, cy + chip_h / 2, name, size, INK, extra=' dominant-baseline="central"'))
+    write("panel-skills", parts)
+
+
+def skills_toggle():
+    """The slim bar shown on the closed skill-list dropdown: quieter than a section heading
+    (purple outline, small text), with the unit count filled in from SKILL_GROUPS."""
+    w, h = 560, 34
+    count = sum(len(skills) for _, skills in SKILL_GROUPS)
+    parts = [svg_open(w, h, "Skill list")]
+    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 7)}" fill="{BG}" stroke="{PURPLE}" '
+                 f'stroke-opacity=".6" stroke-width="1.2"/>')
+    parts.append(f'<rect x="12" y="11" width="3" height="12" fill="{RED}"/>')
+    parts.append(text(24, h / 2, f"{count} UNITS", 10, PURPLE, spacing=3, extra=' dominant-baseline="central"'))
+    parts.append(f'<text x="{w / 2}" y="{h / 2}" text-anchor="middle" dominant-baseline="central" font-size="12" '
+                 f'font-weight="700" letter-spacing="3" fill="{ORANGE}">ARMAMENT MANIFEST</text>')
+    parts.append(text(w - 34, h / 2, "EXPAND", 10, PURPLE, "end", spacing=3, extra=' dominant-baseline="central"'))
+    parts.append(f'<rect class="blink" x="{w - 24}" y="{h / 2 - 4}" width="8" height="8" fill="{GREEN}"/>')
+    write("hud-skills-toggle", parts)
 
 
 def find_emblem():
@@ -590,6 +661,8 @@ def build():
         heading(stem, *spec)
     about_panel()
     mission_panel()
+    skills_panel()
+    skills_toggle()
     for index, (stem, (label, icon, already_white)) in enumerate(BUTTONS.items()):
         button(stem, label, icon, already_white, index)
         button(stem, label, icon, already_white, index, compact=True)
