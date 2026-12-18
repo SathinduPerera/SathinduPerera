@@ -72,6 +72,20 @@ TYPING_WEIGHT = 400
 TYPING_SIZE = 26
 TYPING_CONDENSE = 1  # horizontal squeeze, e.g. 0.86 for a condensed title-card look
 
+# Skill list under the tree, drawn as a manifest: (category, [(name, icon file stem)])
+SKILLS_TITLE = "MAGI SYSTEM // ARMAMENT MANIFEST"
+SKILL_GROUPS = [
+    ("LANGUAGES", [("Python", "python"), ("JavaScript", "javascript"), ("TypeScript", "typescript"),
+                   ("Java", "java")]),
+    ("FRAMEWORKS", [("Django", "django"), ("React", "react"), ("Astro", "astro"), ("Expo", "expo"),
+                    ("Node.js", "nodejs")]),
+    ("WEB", [("HTML5", "html"), ("CSS3", "css")]),
+    ("TOOLS", [("Docker", "docker"), ("Postman", "postman")]),
+    ("CLOUD", [("Azure", "azure")]),
+    ("AI TOOLS", [("Claude", "claude"), ("Ollama", "ollama"), ("Azure AI Foundry", "azure-ai-foundry")]),
+]
+SKILL_SCAN = 0.3  # seconds between chips as the scan light passes along them
+
 ABOUT_TITLE = ("MAGI SYSTEM // PERSONNEL FILE", "CLEARANCE: OPEN")
 ABOUT_ROWS = [
     ("NAME", "Sathindu Perera"),
@@ -131,10 +145,29 @@ MAGI_VOTE_STEP = 1.1
 
 # file stem: (label, icon stem or None for the drawn envelope, icon is already white)
 BUTTONS = {
-    "email": ("EMAIL", None, False),
+    "email": ("EMAIL", "gmail", False),
     "linkedin": ("LINKEDIN", "linkedin", False),
-    "github": ("GITHUB", "github", True),
+    "novapods": ("NOVAPODS", ("glyph", "N"), False),
 }
+# Font for ("glyph", letter) icons: Asimovian (SIL Open Font License, see the OFL.txt beside
+# it), downloaded cut down to just the letters used, so it embeds in a couple of KB.
+BUTTON_GLYPH_FONT = ASSETS / "fonts" / "asimovian" / "Asimovian-N.woff2"
+# Each button boots up on its own loop (outline draws, AT-field ripple, icon then label come
+# on), staggered by its place in the row. The transparent margin keeps neighbours evenly
+# spaced and gives the ripple room. Narrow screens get the icon-only btn-<name>-icon.svg.
+BUTTON_CYCLE = 4  # seconds per loop; the boot-up takes ~1.3s and the button holds lit for the rest
+BUTTON_STAGGER = 0.35
+BUTTON_MARGIN = 10
+# boot-up steps, in seconds from the start of each loop
+BOOT_DRAWN = 0.8               # outline finished drawing; ripple and icon start
+BOOT_ICON_FLICK = (0.88, 0.96)  # icon blinks off then back on
+BOOT_LABEL = (1.04, 1.12, 1.24)  # label on, blinks off, back on
+BOOT_RIPPLE = 0.88             # ripple duration
+
+
+def loop_pct(seconds):
+    """A time within the button loop as a keyframe percentage."""
+    return f"{seconds / BUTTON_CYCLE * 100:.2f}%"
 
 STYLE = f"""<style>
   text {{ font-family: {MONO}; }}
@@ -154,6 +187,16 @@ STYLE = f"""<style>
   @keyframes magi-glow {{ 50% {{ opacity: .65; }} }}
   .cursor {{ animation: cursor .9s steps(1, end) infinite; }}
   @keyframes cursor {{ 50% {{ fill-opacity: 0; }} }}
+  .boot-edge {{ stroke-dasharray: 100; animation: boot-edge {BUTTON_CYCLE}s linear infinite both; }}
+  @keyframes boot-edge {{ 0% {{ stroke-dashoffset: 100; }} {loop_pct(BOOT_DRAWN)}, 100% {{ stroke-dashoffset: 0; }} }}
+  .boot-icon {{ animation: boot-icon {BUTTON_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes boot-icon {{ 0% {{ opacity: 0; }} {loop_pct(BOOT_DRAWN)} {{ opacity: 1; }}
+                         {loop_pct(BOOT_ICON_FLICK[0])} {{ opacity: .15; }} {loop_pct(BOOT_ICON_FLICK[1])}, 100% {{ opacity: 1; }} }}
+  .boot-label {{ animation: boot-label {BUTTON_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes boot-label {{ 0% {{ opacity: 0; }} {loop_pct(BOOT_LABEL[0])} {{ opacity: 1; }}
+                          {loop_pct(BOOT_LABEL[1])} {{ opacity: .15; }} {loop_pct(BOOT_LABEL[2])}, 100% {{ opacity: 1; }} }}
+  .chip-scan {{ opacity: 0; animation: chip-scan var(--scan-cycle) steps(1, end) infinite both; }}
+  @keyframes chip-scan {{ 0% {{ opacity: 1; }} 3%, 100% {{ opacity: 0; }} }}
   @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
 </style>"""
 
@@ -219,6 +262,61 @@ def panel_frame(parts, w, h, title, tag):
 
 
 BODY_TOP = 72  # baseline of the first line under the title strip
+
+
+def skills_panel():
+    """The skill list as a manifest: one row per category, each skill an octagon chip with its
+    white icon. An orange scan light steps along the chips in reading order."""
+    key_x, chip_x0, right = 40, 200, WIDTH - 40
+    chip_h, gap, size = 28, 8, 12.5
+    rows, y, n = [], 60, 0
+    for key, skills in SKILL_GROUPS:
+        x, line_y, chips = chip_x0, y, []
+        for name, stem in skills:
+            cw = 12 + 16 + 8 + len(name) * size * CHAR_W + 12
+            if x + cw > right and x > chip_x0:
+                x, line_y = chip_x0, line_y + chip_h + gap
+            chips.append((name, stem, x, line_y, cw, n))
+            x += cw + gap
+            n += 1
+        rows.append((key, y, chips))
+        y = line_y + chip_h + 14
+    h = y + 10
+    cycle = n * SKILL_SCAN + 1.5
+
+    parts = [svg_open(WIDTH, h, "Skill list")]
+    parts.append(f'<style>svg {{ --scan-cycle: {cycle:.2f}s; }}</style>')
+    panel_frame(parts, WIDTH, h, SKILLS_TITLE, f"{n} UNITS REGISTERED")
+    for i, (key, top, chips) in enumerate(rows):
+        if i:
+            parts.append(f'<path d="M{key_x} {top - 7}H{right}" stroke="{PURPLE}" stroke-opacity=".2"/>')
+        parts.append(text(key_x, top + chip_h / 2, key, 11, PURPLE, bold=True, spacing=3,
+                          extra=' dominant-baseline="central"'))
+        for name, stem, x, cy, cw, k in chips:
+            outline = octagon_path(x, cy, cw, chip_h, 7)
+            parts.append(f'<path d="{outline}" fill="{BG}" stroke="{ORANGE}" stroke-opacity=".55" stroke-width="1.2"/>')
+            parts.append(f'<path class="chip-scan" style="animation-delay:{k * SKILL_SCAN:.2f}s" d="{outline}" '
+                         f'fill="{ORANGE}" fill-opacity=".14" stroke="{ORANGE}" stroke-width="2"/>')
+            parts.append(load_icon(stem, x + 12 + 8, cy + chip_h / 2, 16))
+            parts.append(text(x + 36, cy + chip_h / 2, name, size, INK, extra=' dominant-baseline="central"'))
+    write("panel-skills", parts)
+
+
+def skills_toggle():
+    """The slim bar shown on the closed skill-list dropdown: quieter than a section heading
+    (purple outline, small text), with the unit count filled in from SKILL_GROUPS."""
+    w, h = 560, 34
+    count = sum(len(skills) for _, skills in SKILL_GROUPS)
+    parts = [svg_open(w, h, "Skill list")]
+    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 7)}" fill="{BG}" stroke="{PURPLE}" '
+                 f'stroke-opacity=".6" stroke-width="1.2"/>')
+    parts.append(f'<rect x="12" y="11" width="3" height="12" fill="{RED}"/>')
+    parts.append(text(24, h / 2, f"{count} UNITS", 10, PURPLE, spacing=3, extra=' dominant-baseline="central"'))
+    parts.append(f'<text x="{w / 2}" y="{h / 2}" text-anchor="middle" dominant-baseline="central" font-size="12" '
+                 f'font-weight="700" letter-spacing="3" fill="{ORANGE}">ARMAMENT MANIFEST</text>')
+    parts.append(text(w - 34, h / 2, "EXPAND", 10, PURPLE, "end", spacing=3, extra=' dominant-baseline="central"'))
+    parts.append(f'<rect class="blink" x="{w - 24}" y="{h / 2 - 4}" width="8" height="8" fill="{GREEN}"/>')
+    write("hud-skills-toggle", parts)
 
 
 def find_emblem():
@@ -366,14 +464,56 @@ def envelope(x, y):
             f'<path d="M{x - 10} {y - 6}L{x} {y + 1}L{x + 10} {y - 6}"/></g>')
 
 
-def button(stem, label, icon, already_white):
-    w, h = 190, 52
-    parts = [svg_open(w, h, label.title())]
-    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 12)}" fill="{BG}" stroke="{ORANGE}" stroke-width="2"/>')
+def button_icon(icon, already_white, cx, cy):
+    """The button's logo centred on (cx, cy): the drawn envelope, an icon file, or a font glyph."""
+    if icon is None:
+        return envelope(cx, cy)
+    if isinstance(icon, tuple):
+        _, letter = icon
+        data = base64.b64encode(BUTTON_GLYPH_FONT.read_bytes()).decode("ascii")
+        return (f'<style>@font-face {{ font-family: "ButtonGlyph"; '
+                f'src: url(data:font/woff2;base64,{data}) format("woff2"); }}</style>'
+                + text(cx, cy + 1, letter, 28, WHITE, "middle",
+                       extra=f' dominant-baseline="central"{font(f"ButtonGlyph, {SANS}")}'))
+    return load_icon(icon, cx, cy, 24, knockout=not already_white)
+
+
+def button(stem, label, icon, already_white, index, compact=False):
+    """A Connect button. compact=True is the icon-only square used on narrow screens."""
+    w, h, m = (52 if compact else 190), 52, BUTTON_MARGIN
+    delay = index * BUTTON_STAGGER
+    parts = [svg_open(w + 2 * m, h + 2 * m, label.title())]
+    parts.append(f'<g transform="translate({m} {m})">')
+
+    # AT-field ripple: the outline grows 9px outward and fades as the border finishes drawing
+    edge = octagon_path(1, 1, w - 2, h - 2, 12)
+    wide = octagon_path(-8, -8, w + 16, h + 16, 16)
+    start, end = BOOT_DRAWN / BUTTON_CYCLE, (BOOT_DRAWN + BOOT_RIPPLE) / BUTTON_CYCLE
+    timing = (f'keyTimes="0;{start - .001:.4f};{start:.4f};{end:.4f};1" dur="{BUTTON_CYCLE}s" '
+              f'begin="{delay:.2f}s" repeatCount="indefinite"')
+    parts.append(f'<path d="{edge}" fill="none" stroke="{ORANGE}" stroke-width="2" opacity="0">'
+                 f'<animate attributeName="d" values="{edge};{edge};{edge};{wide};{wide}" {timing}/>'
+                 f'<animate attributeName="opacity" values="0;0;.85;0;0" {timing}/></path>')
+
+    css_delay = f'style="animation-delay:{delay:.2f}s"'
+    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 12)}" fill="{BG}"/>')
+    parts.append(f'<path class="boot-edge" {css_delay} pathLength="100" d="{edge}" fill="none" '
+                 f'stroke="{ORANGE}" stroke-width="2"/>')
     parts.append(f'<path class="pulse" d="{octagon_path(6, 6, w - 12, h - 12, 9)}" fill="none" stroke="{ORANGE}" stroke-width="1"/>')
-    parts.append(envelope(36, 26) if icon is None else load_icon(icon, 36, 26, 24, knockout=not already_white))
-    parts.append(text(60, 32, label, 16, INK, bold=True, spacing=3))
-    write(f"btn-{stem}", parts)
+    # icon + label centred together. textLength pins the label to a known width in any
+    # monospace font, so the pair stays centred on every device.
+    label_size, label_gap = 16, 3
+    label_w = len(label) * label_size * CHAR_W + (len(label) - 1) * label_gap
+    group_w = 24 if compact else 24 + 12 + label_w
+    left = (w - group_w) / 2
+    parts.append(f'<g class="boot-icon" {css_delay}>{button_icon(icon, already_white, left + 12, h / 2)}</g>')
+    if not compact:
+        parts.append(f'<g class="boot-label" {css_delay}>'
+                     f'<text x="{left + 36:.2f}" y="{h / 2}" dominant-baseline="central" font-size="{label_size}" '
+                     f'font-weight="700" fill="{INK}" textLength="{label_w:.2f}" lengthAdjust="spacing">'
+                     f'{escape(label)}</text></g>')
+    parts.append('</g>')
+    write(f"btn-{stem}-icon" if compact else f"btn-{stem}", parts)
 
 
 
@@ -521,8 +661,11 @@ def build():
         heading(stem, *spec)
     about_panel()
     mission_panel()
-    for stem, spec in BUTTONS.items():
-        button(stem, *spec)
+    skills_panel()
+    skills_toggle()
+    for index, (stem, (label, icon, already_white)) in enumerate(BUTTONS.items()):
+        button(stem, label, icon, already_white, index)
+        button(stem, label, icon, already_white, index, compact=True)
 
 
 if __name__ == "__main__":

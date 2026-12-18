@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="72" viewBox="0 0 72 72">
+<title>Email</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+  .vote { animation: magi-vote 8s steps(1, end) infinite both; }
+  @keyframes magi-vote { 0% { opacity: 1; } 1%, 4%, 7% { opacity: .12; } 2.5%, 5.5%, 9%, 100% { opacity: 1; } }
+  .verdict { animation: magi-verdict 8s steps(1, end) infinite both; }
+  @keyframes magi-verdict { 0%, 47%, 51% { opacity: .18; } 45%, 49%, 53%, 100% { opacity: 1; } }
+  .checkup { animation: checkup 1.6s steps(1, end) infinite; }
+  @keyframes checkup { 50% { opacity: .35; } }
+  .flow { stroke-dasharray: 10 90; animation: link-flow 1.4s linear infinite; }
+  @keyframes link-flow { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+  .magi-glow { animation: magi-glow 2s ease-in-out infinite; }
+  @keyframes magi-glow { 50% { opacity: .65; } }
+  .cursor { animation: cursor .9s steps(1, end) infinite; }
+  @keyframes cursor { 50% { fill-opacity: 0; } }
+  .boot-edge { stroke-dasharray: 100; animation: boot-edge 4s linear infinite both; }
+  @keyframes boot-edge { 0% { stroke-dashoffset: 100; } 20.00%, 100% { stroke-dashoffset: 0; } }
+  .boot-icon { animation: boot-icon 4s steps(1, end) infinite both; }
+  @keyframes boot-icon { 0% { opacity: 0; } 20.00% { opacity: 1; }
+                         22.00% { opacity: .15; } 24.00%, 100% { opacity: 1; } }
+  .boot-label { animation: boot-label 4s steps(1, end) infinite both; }
+  @keyframes boot-label { 0% { opacity: 0; } 26.00% { opacity: 1; }
+                          28.00% { opacity: .15; } 31.00%, 100% { opacity: 1; } }
+  .chip-scan { opacity: 0; animation: chip-scan var(--scan-cycle) steps(1, end) infinite both; }
+  @keyframes chip-scan { 0% { opacity: 1; } 3%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g transform="translate(10 10)">
+<path d="M13 1H39L51 13V39L39 51H13L1 39V13Z" fill="none" stroke="#FF8C1A" stroke-width="2" opacity="0"><animate attributeName="d" values="M13 1H39L51 13V39L39 51H13L1 39V13Z;M13 1H39L51 13V39L39 51H13L1 39V13Z;M13 1H39L51 13V39L39 51H13L1 39V13Z;M8 -8H44L60 8V44L44 60H8L-8 44V8Z;M8 -8H44L60 8V44L44 60H8L-8 44V8Z" keyTimes="0;0.1990;0.2000;0.4200;1" dur="4s" begin="0.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.85;0;0" keyTimes="0;0.1990;0.2000;0.4200;1" dur="4s" begin="0.00s" repeatCount="indefinite"/></path>
+<path d="M13 1H39L51 13V39L39 51H13L1 39V13Z" fill="#0B0613"/>
+<path class="boot-edge" style="animation-delay:0.00s" pathLength="100" d="M13 1H39L51 13V39L39 51H13L1 39V13Z" fill="none" stroke="#FF8C1A" stroke-width="2"/>
+<path class="pulse" d="M15 6H37L46 15V37L37 46H15L6 37V15Z" fill="none" stroke="#FF8C1A" stroke-width="1"/>
+<g class="boot-icon" style="animation-delay:0.00s"><svg x="14" y="14" width="24" height="24" fill="#FFFFFF" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><title>Gmail</title><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></g>
+</g>
+</svg>

@@ -20,9 +20,9 @@
 <p><img src="assets/hud-connect.svg" width="100%" alt="Connect"></p>
 
 <p align="center">
-  <a href="mailto:sathindu.geethika@gmail.com"><img src="assets/btn-email.svg" height="52" alt="Email"></a>
-  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/"><img src="assets/btn-linkedin.svg" height="52" alt="LinkedIn"></a>
-  <a href="https://github.com/SathinduPerera"><img src="assets/btn-github.svg" height="52" alt="GitHub"></a>
+  <a href="mailto:sathindu.geethika@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-email-icon.svg"><img src="assets/btn-email.svg" alt="Email"></picture></a>
+  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/"><picture><source media="(max-width: 600px)" srcset="assets/btn-linkedin-icon.svg"><img src="assets/btn-linkedin.svg" alt="LinkedIn"></picture></a>
+  <a href="https://novapodsai.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-novapods-icon.svg"><img src="assets/btn-novapods.svg" alt="NovaPods"></picture></a>
 </p>
 
 <p><img src="assets/hud-divider.svg" width="100%" alt=""></p>
@@ -30,29 +30,24 @@
 <p><img src="assets/hud-stack.svg" width="100%" alt="Tech stack"></p>
 
 <p align="center">
-  <img src="assets/sephirot.svg" width="720" alt="Tech stack as white icons on the Sephirot, in the layout used in Neon Genesis Evangelion. Sephirot: Python, Claude, TypeScript, React, Django, JavaScript, Node.js, Java, Docker, Azure. Canals: Ollama, Expo, CSS3, HTML5, Postman, Azure AI Foundry.">
+  <img src="assets/sephirot.svg" width="720" alt="Tech stack as white icons on the Sephirot, in the layout used in Neon Genesis Evangelion. Sephirot: Python, Claude, TypeScript, React, Django, JavaScript, Node.js, Java, Docker, Azure. Canals: Ollama, Expo, CSS3, HTML5, Postman, Azure AI Foundry, Astro.">
   <br>
   <sub>Sephirot circles from Athanasius Kircher's engraving in <i>Oedipus Aegyptiacus</i> (1652), public domain</sub>
 </p>
 
-<details>
-<summary>Skill list</summary>
+<div align="center">
+<summary><a><img src="assets/hud-skills-toggle.svg" alt="Skill list (expand)"></a></summary>
 
-- **Languages:** Python · JavaScript · TypeScript · Java
-- **Frameworks & runtimes:** Django · React · Expo · Node.js
-- **Web:** HTML5 · CSS3
-- **Tools:** Docker · Postman
-- **Cloud:** Azure
-- **AI tools:** Claude · Ollama · Azure AI Foundry
+<p><img src="assets/panel-skills.svg" width="100%" alt="Languages: Python, JavaScript, TypeScript, Java. Frameworks: Django, React, Astro, Expo, Node.js. Web: HTML5, CSS3. Tools: Docker, Postman. Cloud: Azure. AI tools: Claude, Ollama, Azure AI Foundry."></p>
 
-</details>
+</div>
 
 <p><img src="assets/hud-divider.svg" width="100%" alt=""></p>
 
 <p><img src="assets/hud-streak.svg" width="100%" alt="GitHub streak"></p>
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com?user=SathinduPerera&hide_border=true&background=00000000&ring=9B6BFF&fire=FF8C1A&currStreakLabel=44B78B&currStreakNum=8B949E&sideNums=8B949E&sideLabels=8B949E&dates=8B949E&stroke=8B949E" alt="GitHub streak">
+  <img src="https://streak-stats.demolab.com?user=SathinduPerera&card_width=880&border_radius=6&background=0B0613&border=6B3FA0&stroke=6B3FA0&ring=FF8C1A&fire=E0262B&currStreakNum=F2EDFF&currStreakLabel=FF8C1A&sideNums=F2EDFF&sideLabels=9B6BFF&dates=8B949E" width="100%" alt="GitHub streak">
 </p>
 
 <p><img src="assets/at-field-footer.svg" alt="" width="100%"></p>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="34" viewBox="0 0 560 34">
+<title>Skill list</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+  .vote { animation: magi-vote 8s steps(1, end) infinite both; }
+  @keyframes magi-vote { 0% { opacity: 1; } 1%, 4%, 7% { opacity: .12; } 2.5%, 5.5%, 9%, 100% { opacity: 1; } }
+  .verdict { animation: magi-verdict 8s steps(1, end) infinite both; }
+  @keyframes magi-verdict { 0%, 47%, 51% { opacity: .18; } 45%, 49%, 53%, 100% { opacity: 1; } }
+  .checkup { animation: checkup 1.6s steps(1, end) infinite; }
+  @keyframes checkup { 50% { opacity: .35; } }
+  .flow { stroke-dasharray: 10 90; animation: link-flow 1.4s linear infinite; }
+  @keyframes link-flow { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+  .magi-glow { animation: magi-glow 2s ease-in-out infinite; }
+  @keyframes magi-glow { 50% { opacity: .65; } }
+  .cursor { animation: cursor .9s steps(1, end) infinite; }
+  @keyframes cursor { 50% { fill-opacity: 0; } }
+  .boot-edge { stroke-dasharray: 100; animation: boot-edge 4s linear infinite both; }
+  @keyframes boot-edge { 0% { stroke-dashoffset: 100; } 20.00%, 100% { stroke-dashoffset: 0; } }
+  .boot-icon { animation: boot-icon 4s steps(1, end) infinite both; }
+  @keyframes boot-icon { 0% { opacity: 0; } 20.00% { opacity: 1; }
+                         22.00% { opacity: .15; } 24.00%, 100% { opacity: 1; } }
+  .boot-label { animation: boot-label 4s steps(1, end) infinite both; }
+  @keyframes boot-label { 0% { opacity: 0; } 26.00% { opacity: 1; }
+                          28.00% { opacity: .15; } 31.00%, 100% { opacity: 1; } }
+  .chip-scan { opacity: 0; animation: chip-scan var(--scan-cycle) steps(1, end) infinite both; }
+  @keyframes chip-scan { 0% { opacity: 1; } 3%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<path d="M8 1H552L559 8V26L552 33H8L1 26V8Z" fill="#0B0613" stroke="#9B6BFF" stroke-opacity=".6" stroke-width="1.2"/>
+<rect x="12" y="11" width="3" height="12" fill="#E0262B"/>
+<text x="24" y="17" font-size="10" fill="#9B6BFF" text-anchor="start" letter-spacing="3" dominant-baseline="central">17 UNITS</text>
+<text x="280.0" y="17.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" letter-spacing="3" fill="#FF8C1A">ARMAMENT MANIFEST</text>
+<text x="526" y="17" font-size="10" fill="#9B6BFF" text-anchor="end" letter-spacing="3" dominant-baseline="central">EXPAND</text>
+<rect class="blink" x="536" y="13.0" width="8" height="8" fill="#44B78B"/>
+</svg>
