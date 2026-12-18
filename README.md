@@ -20,9 +20,9 @@
 <p><img src="assets/hud-connect.svg" width="100%" alt="Connect"></p>
 
 <p align="center">
-  <a href="mailto:sathindu.geethika@gmail.com"><img src="assets/btn-email.svg" height="52" alt="Email"></a>
-  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/"><img src="assets/btn-linkedin.svg" height="52" alt="LinkedIn"></a>
-  <a href="https://github.com/SathinduPerera"><img src="assets/btn-github.svg" height="52" alt="GitHub"></a>
+  <a href="mailto:sathindu.geethika@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-email-icon.svg"><img src="assets/btn-email.svg" alt="Email"></picture></a>
+  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/"><picture><source media="(max-width: 600px)" srcset="assets/btn-linkedin-icon.svg"><img src="assets/btn-linkedin.svg" alt="LinkedIn"></picture></a>
+  <a href="https://novapodsai.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-novapods-icon.svg"><img src="assets/btn-novapods.svg" alt="NovaPods"></picture></a>
 </p>
 
 <p><img src="assets/hud-divider.svg" width="100%" alt=""></p>

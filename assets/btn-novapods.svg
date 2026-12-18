@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210" height="72" viewBox="0 0 210 72">
+<title>Novapods</title>
+<style>
+  text { font-family: Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; }
+  .blink { animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+  .vote { animation: magi-vote 8s steps(1, end) infinite both; }
+  @keyframes magi-vote { 0% { opacity: 1; } 1%, 4%, 7% { opacity: .12; } 2.5%, 5.5%, 9%, 100% { opacity: 1; } }
+  .verdict { animation: magi-verdict 8s steps(1, end) infinite both; }
+  @keyframes magi-verdict { 0%, 47%, 51% { opacity: .18; } 45%, 49%, 53%, 100% { opacity: 1; } }
+  .checkup { animation: checkup 1.6s steps(1, end) infinite; }
+  @keyframes checkup { 50% { opacity: .35; } }
+  .flow { stroke-dasharray: 10 90; animation: link-flow 1.4s linear infinite; }
+  @keyframes link-flow { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+  .magi-glow { animation: magi-glow 2s ease-in-out infinite; }
+  @keyframes magi-glow { 50% { opacity: .65; } }
+  .cursor { animation: cursor .9s steps(1, end) infinite; }
+  @keyframes cursor { 50% { fill-opacity: 0; } }
+  .boot-edge { stroke-dasharray: 100; animation: boot-edge 4s linear infinite both; }
+  @keyframes boot-edge { 0% { stroke-dashoffset: 100; } 20.00%, 100% { stroke-dashoffset: 0; } }
+  .boot-icon { animation: boot-icon 4s steps(1, end) infinite both; }
+  @keyframes boot-icon { 0% { opacity: 0; } 20.00% { opacity: 1; }
+                         22.00% { opacity: .15; } 24.00%, 100% { opacity: 1; } }
+  .boot-label { animation: boot-label 4s steps(1, end) infinite both; }
+  @keyframes boot-label { 0% { opacity: 0; } 26.00% { opacity: 1; }
+                          28.00% { opacity: .15; } 31.00%, 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g transform="translate(10 10)">
+<path d="M13 1H177L189 13V39L177 51H13L1 39V13Z" fill="none" stroke="#FF8C1A" stroke-width="2" opacity="0"><animate attributeName="d" values="M13 1H177L189 13V39L177 51H13L1 39V13Z;M13 1H177L189 13V39L177 51H13L1 39V13Z;M13 1H177L189 13V39L177 51H13L1 39V13Z;M8 -8H182L198 8V44L182 60H8L-8 44V8Z;M8 -8H182L198 8V44L182 60H8L-8 44V8Z" keyTimes="0;0.1990;0.2000;0.4200;1" dur="4s" begin="0.70s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.85;0;0" keyTimes="0;0.1990;0.2000;0.4200;1" dur="4s" begin="0.70s" repeatCount="indefinite"/></path>
+<path d="M13 1H177L189 13V39L177 51H13L1 39V13Z" fill="#0B0613"/>
+<path class="boot-edge" style="animation-delay:0.70s" pathLength="100" d="M13 1H177L189 13V39L177 51H13L1 39V13Z" fill="none" stroke="#FF8C1A" stroke-width="2"/>
+<path class="pulse" d="M15 6H175L184 15V37L175 46H15L6 37V15Z" fill="none" stroke="#FF8C1A" stroke-width="1"/>
+<g class="boot-icon" style="animation-delay:0.70s"><style>@font-face { font-family: "ButtonGlyph"; src: url(data:font/woff2;base64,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) format("woff2"); }</style><text x="40.1" y="27" font-size="28" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central" style="font-family:ButtonGlyph, Arial, 'Helvetica Neue', Helvetica, sans-serif">N</text></g>
+<g class="boot-label" style="animation-delay:0.70s"><text x="64.10" y="26.0" dominant-baseline="central" font-size="16" font-weight="700" fill="#F2EDFF" textLength="97.80" lengthAdjust="spacing">NOVAPODS</text></g>
+</g>
+</svg>

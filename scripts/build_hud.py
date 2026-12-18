@@ -131,10 +131,29 @@ MAGI_VOTE_STEP = 1.1
 
 # file stem: (label, icon stem or None for the drawn envelope, icon is already white)
 BUTTONS = {
-    "email": ("EMAIL", None, False),
+    "email": ("EMAIL", "gmail", False),
     "linkedin": ("LINKEDIN", "linkedin", False),
-    "github": ("GITHUB", "github", True),
+    "novapods": ("NOVAPODS", ("glyph", "N"), False),
 }
+# Font for ("glyph", letter) icons: Asimovian (SIL Open Font License, see the OFL.txt beside
+# it), downloaded cut down to just the letters used, so it embeds in a couple of KB.
+BUTTON_GLYPH_FONT = ASSETS / "fonts" / "asimovian" / "Asimovian-N.woff2"
+# Each button boots up on its own loop (outline draws, AT-field ripple, icon then label come
+# on), staggered by its place in the row. The transparent margin keeps neighbours evenly
+# spaced and gives the ripple room. Narrow screens get the icon-only btn-<name>-icon.svg.
+BUTTON_CYCLE = 4  # seconds per loop; the boot-up takes ~1.3s and the button holds lit for the rest
+BUTTON_STAGGER = 0.35
+BUTTON_MARGIN = 10
+# boot-up steps, in seconds from the start of each loop
+BOOT_DRAWN = 0.8               # outline finished drawing; ripple and icon start
+BOOT_ICON_FLICK = (0.88, 0.96)  # icon blinks off then back on
+BOOT_LABEL = (1.04, 1.12, 1.24)  # label on, blinks off, back on
+BOOT_RIPPLE = 0.88             # ripple duration
+
+
+def loop_pct(seconds):
+    """A time within the button loop as a keyframe percentage."""
+    return f"{seconds / BUTTON_CYCLE * 100:.2f}%"
 
 STYLE = f"""<style>
   text {{ font-family: {MONO}; }}
@@ -154,6 +173,14 @@ STYLE = f"""<style>
   @keyframes magi-glow {{ 50% {{ opacity: .65; }} }}
   .cursor {{ animation: cursor .9s steps(1, end) infinite; }}
   @keyframes cursor {{ 50% {{ fill-opacity: 0; }} }}
+  .boot-edge {{ stroke-dasharray: 100; animation: boot-edge {BUTTON_CYCLE}s linear infinite both; }}
+  @keyframes boot-edge {{ 0% {{ stroke-dashoffset: 100; }} {loop_pct(BOOT_DRAWN)}, 100% {{ stroke-dashoffset: 0; }} }}
+  .boot-icon {{ animation: boot-icon {BUTTON_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes boot-icon {{ 0% {{ opacity: 0; }} {loop_pct(BOOT_DRAWN)} {{ opacity: 1; }}
+                         {loop_pct(BOOT_ICON_FLICK[0])} {{ opacity: .15; }} {loop_pct(BOOT_ICON_FLICK[1])}, 100% {{ opacity: 1; }} }}
+  .boot-label {{ animation: boot-label {BUTTON_CYCLE}s steps(1, end) infinite both; }}
+  @keyframes boot-label {{ 0% {{ opacity: 0; }} {loop_pct(BOOT_LABEL[0])} {{ opacity: 1; }}
+                          {loop_pct(BOOT_LABEL[1])} {{ opacity: .15; }} {loop_pct(BOOT_LABEL[2])}, 100% {{ opacity: 1; }} }}
   @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
 </style>"""
 
@@ -366,14 +393,56 @@ def envelope(x, y):
             f'<path d="M{x - 10} {y - 6}L{x} {y + 1}L{x + 10} {y - 6}"/></g>')
 
 
-def button(stem, label, icon, already_white):
-    w, h = 190, 52
-    parts = [svg_open(w, h, label.title())]
-    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 12)}" fill="{BG}" stroke="{ORANGE}" stroke-width="2"/>')
+def button_icon(icon, already_white, cx, cy):
+    """The button's logo centred on (cx, cy): the drawn envelope, an icon file, or a font glyph."""
+    if icon is None:
+        return envelope(cx, cy)
+    if isinstance(icon, tuple):
+        _, letter = icon
+        data = base64.b64encode(BUTTON_GLYPH_FONT.read_bytes()).decode("ascii")
+        return (f'<style>@font-face {{ font-family: "ButtonGlyph"; '
+                f'src: url(data:font/woff2;base64,{data}) format("woff2"); }}</style>'
+                + text(cx, cy + 1, letter, 28, WHITE, "middle",
+                       extra=f' dominant-baseline="central"{font(f"ButtonGlyph, {SANS}")}'))
+    return load_icon(icon, cx, cy, 24, knockout=not already_white)
+
+
+def button(stem, label, icon, already_white, index, compact=False):
+    """A Connect button. compact=True is the icon-only square used on narrow screens."""
+    w, h, m = (52 if compact else 190), 52, BUTTON_MARGIN
+    delay = index * BUTTON_STAGGER
+    parts = [svg_open(w + 2 * m, h + 2 * m, label.title())]
+    parts.append(f'<g transform="translate({m} {m})">')
+
+    # AT-field ripple: the outline grows 9px outward and fades as the border finishes drawing
+    edge = octagon_path(1, 1, w - 2, h - 2, 12)
+    wide = octagon_path(-8, -8, w + 16, h + 16, 16)
+    start, end = BOOT_DRAWN / BUTTON_CYCLE, (BOOT_DRAWN + BOOT_RIPPLE) / BUTTON_CYCLE
+    timing = (f'keyTimes="0;{start - .001:.4f};{start:.4f};{end:.4f};1" dur="{BUTTON_CYCLE}s" '
+              f'begin="{delay:.2f}s" repeatCount="indefinite"')
+    parts.append(f'<path d="{edge}" fill="none" stroke="{ORANGE}" stroke-width="2" opacity="0">'
+                 f'<animate attributeName="d" values="{edge};{edge};{edge};{wide};{wide}" {timing}/>'
+                 f'<animate attributeName="opacity" values="0;0;.85;0;0" {timing}/></path>')
+
+    css_delay = f'style="animation-delay:{delay:.2f}s"'
+    parts.append(f'<path d="{octagon_path(1, 1, w - 2, h - 2, 12)}" fill="{BG}"/>')
+    parts.append(f'<path class="boot-edge" {css_delay} pathLength="100" d="{edge}" fill="none" '
+                 f'stroke="{ORANGE}" stroke-width="2"/>')
     parts.append(f'<path class="pulse" d="{octagon_path(6, 6, w - 12, h - 12, 9)}" fill="none" stroke="{ORANGE}" stroke-width="1"/>')
-    parts.append(envelope(36, 26) if icon is None else load_icon(icon, 36, 26, 24, knockout=not already_white))
-    parts.append(text(60, 32, label, 16, INK, bold=True, spacing=3))
-    write(f"btn-{stem}", parts)
+    # icon + label centred together. textLength pins the label to a known width in any
+    # monospace font, so the pair stays centred on every device.
+    label_size, label_gap = 16, 3
+    label_w = len(label) * label_size * CHAR_W + (len(label) - 1) * label_gap
+    group_w = 24 if compact else 24 + 12 + label_w
+    left = (w - group_w) / 2
+    parts.append(f'<g class="boot-icon" {css_delay}>{button_icon(icon, already_white, left + 12, h / 2)}</g>')
+    if not compact:
+        parts.append(f'<g class="boot-label" {css_delay}>'
+                     f'<text x="{left + 36:.2f}" y="{h / 2}" dominant-baseline="central" font-size="{label_size}" '
+                     f'font-weight="700" fill="{INK}" textLength="{label_w:.2f}" lengthAdjust="spacing">'
+                     f'{escape(label)}</text></g>')
+    parts.append('</g>')
+    write(f"btn-{stem}-icon" if compact else f"btn-{stem}", parts)
 
 
 
@@ -521,8 +590,9 @@ def build():
         heading(stem, *spec)
     about_panel()
     mission_panel()
-    for stem, spec in BUTTONS.items():
-        button(stem, *spec)
+    for index, (stem, (label, icon, already_white)) in enumerate(BUTTONS.items()):
+        button(stem, label, icon, already_white, index)
+        button(stem, label, icon, already_white, index, compact=True)
 
 
 if __name__ == "__main__":
