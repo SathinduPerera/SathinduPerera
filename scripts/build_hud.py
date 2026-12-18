@@ -145,7 +145,7 @@ MAGI_VOTE_STEP = 1.1
 
 # file stem: (label, icon stem or None for the drawn envelope, icon is already white)
 BUTTONS = {
-    "email": ("EMAIL", "gmail", False),
+    "email": ("GMAIL", "gmail", False),
     "linkedin": ("LINKEDIN", "linkedin", False),
     "novapods": ("NOVAPODS", ("glyph", "N"), False),
 }

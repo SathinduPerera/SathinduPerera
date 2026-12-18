@@ -20,9 +20,9 @@
 <p><img src="assets/hud-connect.svg" width="100%" alt="Connect"></p>
 
 <p align="center">
-  <a href="mailto:sathindu.geethika@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-email-icon.svg"><img src="assets/btn-email.svg" alt="Email"></picture></a>
-  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/"><picture><source media="(max-width: 600px)" srcset="assets/btn-linkedin-icon.svg"><img src="assets/btn-linkedin.svg" alt="LinkedIn"></picture></a>
-  <a href="https://novapodsai.com"><picture><source media="(max-width: 600px)" srcset="assets/btn-novapods-icon.svg"><img src="assets/btn-novapods.svg" alt="NovaPods"></picture></a>
+  <a href="https://mail.google.com/mail/?view=cm&fs=1&to=sathindu.geethika@gmail.com" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width: 600px)" srcset="assets/btn-email-icon.svg"><img src="assets/btn-email.svg" alt="Gmail"></picture></a>
+  <a href="https://www.linkedin.com/in/sathindu-perera-ba9701251/" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width: 600px)" srcset="assets/btn-linkedin-icon.svg"><img src="assets/btn-linkedin.svg" alt="LinkedIn"></picture></a>
+  <a href="https://novapodsai.com" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width: 600px)" srcset="assets/btn-novapods-icon.svg"><img src="assets/btn-novapods.svg" alt="NovaPods"></picture></a>
 </p>
 
 <p><img src="assets/hud-divider.svg" width="100%" alt=""></p>
