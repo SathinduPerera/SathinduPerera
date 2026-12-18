@@ -36,9 +36,9 @@
 </p>
 
 <div align="center">
-<summary><a><img src="assets/hud-skills-toggle.svg" alt="Skill list (expand)"></a></summary>
+<img src="assets/hud-skills-toggle.svg" alt="Skill list (expand)">
 
-<p><img src="assets/panel-skills.svg" width="100%" alt="Languages: Python, JavaScript, TypeScript, Java. Frameworks: Django, React, Astro, Expo, Node.js. Web: HTML5, CSS3. Tools: Docker, Postman. Cloud: Azure. AI tools: Claude, Ollama, Azure AI Foundry."></p>
+<img src="assets/panel-skills.svg" width="100%" alt="Languages: Python, JavaScript, TypeScript, Java. Frameworks: Django, React, Astro, Expo, Node.js. Web: HTML5, CSS3. Tools: Docker, Postman. Cloud: Azure. AI tools: Claude, Ollama, Azure AI Foundry.">
 
 </div>
 
