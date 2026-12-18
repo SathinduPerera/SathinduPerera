@@ -276,8 +276,22 @@ def build():
     canals += [f"M{x + (w if end[0] > x else 0)} {end[1]}L{end[0]} {end[1]}" for x, _, w, _, _, end in BOXES]
     canal_d = "".join(canals)
 
-    parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{WIDTH + 2 * PAD}" height="{HEIGHT + 2 * PAD}" viewBox="{-PAD} {-PAD} {WIDTH + 2 * PAD} {HEIGHT + 2 * PAD}">
+    # The tree sits inside the same HUD panel frame as the README's other sections. The
+    # outer SVG uses the panels' 880-unit width so the frame matches them line for line,
+    # and the tree is a nested SVG scaled into the body below the title strip.
+    from build_hud import MONO, WIDTH as PANEL_W, panel_frame  # here, as build_hud imports this module
+    tree_w = PANEL_W * 720 / 830  # about the on-screen size the bare tree had at width 720
+    tree_h = tree_w * (HEIGHT + 2 * PAD) / (WIDTH + 2 * PAD)
+    tree_x, tree_y = (PANEL_W - tree_w) / 2, 56
+    panel_h = round(tree_y + tree_h + 14)
+    frame = []
+    panel_frame(frame, PANEL_W, panel_h, "MAGI SYSTEM // SEPHIROTIC TREE",
+                f"{len(SEPHIROT) + len(PATH_NODES)} NODES // {len(PATHS)} CHANNELS")
+
+    parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{PANEL_W}" height="{panel_h}" viewBox="0 0 {PANEL_W} {panel_h}">
 <title>Tech stack on the Sephirot</title>
+<g font-family="{MONO}">{"".join(frame)}</g>
+<svg x="{tree_x:.1f}" y="{tree_y}" width="{tree_w:.1f}" height="{tree_h:.1f}" viewBox="{-PAD} {-PAD} {WIDTH + 2 * PAD} {HEIGHT + 2 * PAD}">
 {animation_style()}
 <defs>
   <image id="engr" width="{WIDTH}" height="{HEIGHT}" href="data:image/png;base64,{png}"/>
@@ -287,7 +301,6 @@ def build():
   <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <linearGradient id="scanband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}" stop-opacity="0"/><stop offset=".85" stop-color="{INK}" stop-opacity=".07"/><stop offset=".97" stop-color="{INK}" stop-opacity=".16"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></linearGradient>
 </defs>
-<rect x="{-PAD}" y="{-PAD}" width="{WIDTH + 2 * PAD}" height="{HEIGHT + 2 * PAD}" rx="28" fill="{BG}"/>
 <path d="{canal_d}" fill="none" stroke="{INK}" stroke-width="{CANAL_OUTER}"/>
 <path d="{canal_d}" fill="none" stroke="{BG}" stroke-width="{CANAL_INNER}"/>''']
 
@@ -358,6 +371,7 @@ def build():
     parts.append(f'<g clip-path="url(#panel)"><rect class="scan" x="{-PAD}" y="{-PAD - 160}" '
                  f'width="{WIDTH + 2 * PAD}" height="160" fill="url(#scanband)"/></g>')
 
+    parts.append("</svg>")  # nested tree
     parts.append("</svg>\n")
     OUT.write_text("\n".join(parts), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
