@@ -30,7 +30,7 @@
 <p><img src="assets/hud-stack.svg" width="100%" alt="Tech stack"></p>
 
 <p align="center">
-  <img src="assets/sephirot.svg" width="720" alt="Tech stack as white icons on the Sephirot, in the layout used in Neon Genesis Evangelion. Sephirot: Python, Claude, TypeScript, React, Django, JavaScript, Node.js, Java, Docker, Azure. Canals: Ollama, Expo, CSS3, HTML5, Postman, Azure AI Foundry, Astro.">
+  <img src="assets/sephirot.svg" width="100%" alt="Tech stack as white icons on the Sephirot, in the layout used in Neon Genesis Evangelion. Sephirot: Python, Claude, TypeScript, React, Django, JavaScript, Node.js, Java, Docker, Azure. Canals: Ollama, Expo, CSS3, HTML5, Postman, Azure AI Foundry, Astro.">
   <br>
   <sub>Sephirot circles from Athanasius Kircher's engraving in <i>Oedipus Aegyptiacus</i> (1652), public domain</sub>
 </p>

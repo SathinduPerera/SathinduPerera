@@ -92,7 +92,7 @@ ABOUT_ROWS = [
     ("DESIGNATION", "Co-founder of NovaPods"),
     ("ASSIGNMENT", "Forward deployment: taking products into customer environments and making them work"),
     ("TRAINING", "Software Engineering undergraduate at IIT"),
-    ("STATUS", "Open to collaborating on deployment, infrastructure and product engineering"),
+    ("STATUS", "Open to collaborating on deployment, infrastructure, product engineering, and compliance (currently looking into PDPA and ISO 27001)"),
 ]
 STATUS_ROW = "STATUS"  # gets a blinking light
 # Optional emblem watermarked behind the personnel file, from a file you add to assets/
